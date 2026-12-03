@@ -1,5 +1,35 @@
 [
   {
+    "repo": "Krushisetu-web",
+    "sha": "e9fda4e",
+    "message": "feat: initialize frontend project structure and dependencies",
+    "date": "2026-12-02"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "096b788",
+    "message": "demo files delete",
+    "date": "2026-12-02"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "247db2a",
+    "message": "this is the first commit to remove the add repo",
+    "date": "2026-12-02"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "c068eba",
+    "message": "Initial project upload",
+    "date": "2026-12-02"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "7b854a2",
+    "message": "first commit",
+    "date": "2026-12-02"
+  },
+  {
     "repo": "pranav2329h",
     "sha": "5cfa7a8",
     "message": "feat: add automated dynamic profile art generation and update README layout",
@@ -52,35 +82,5 @@
     "sha": "12a8bf1",
     "message": "Solve matrix-transpose",
     "date": "2026-10-27"
-  },
-  {
-    "repo": "expense-tracker",
-    "sha": "09e10d2",
-    "message": "6th update",
-    "date": "2026-10-10"
-  },
-  {
-    "repo": "expense-tracker",
-    "sha": "8bec68a",
-    "message": "5th update",
-    "date": "2026-10-09"
-  },
-  {
-    "repo": "expense-tracker",
-    "sha": "7bcebee",
-    "message": "4th update",
-    "date": "2026-10-02"
-  },
-  {
-    "repo": "expense-tracker",
-    "sha": "02023cb",
-    "message": "3rd update",
-    "date": "2026-10-02"
-  },
-  {
-    "repo": "expense-tracker",
-    "sha": "b235733",
-    "message": "2nd update",
-    "date": "2026-10-02"
   }
 ]
