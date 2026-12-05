@@ -1,6 +1,30 @@
 [
   {
     "repo": "Krushisetu-web",
+    "sha": "020831d",
+    "message": "feat: setup buyer and farmer routes with components, localization, and navigation",
+    "date": "2026-12-05"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "6db4769",
+    "message": "feat: add frontend application structure and components",
+    "date": "2026-12-05"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "e5169a3",
+    "message": "feat: add frontend components, pages, and routing configuration",
+    "date": "2026-12-05"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "e6bfaeb",
+    "message": "feat: implement frontend routing, header, and authentication components",
+    "date": "2026-12-05"
+  },
+  {
+    "repo": "Krushisetu-web",
     "sha": "d492629",
     "message": "feat: initialize frontend application with core UI components and pages",
     "date": "2026-12-04"
@@ -58,29 +82,5 @@
     "sha": "1a8b0ee",
     "message": "feat: add automated profile art generation and theme-aware assets",
     "date": "2026-11-21"
-  },
-  {
-    "repo": "pranav2329h",
-    "sha": "a1f4425",
-    "message": "feat: add automated profile art generation and dashboard layout",
-    "date": "2026-11-21"
-  },
-  {
-    "repo": "pranav2329h",
-    "sha": "6bb2c23",
-    "message": "feat: add automated profile art generation pipeline and dynamic assets",
-    "date": "2026-11-21"
-  },
-  {
-    "repo": "jenkins-auto-rollback",
-    "sha": "5cf5ffb",
-    "message": "Add Jenkins CI/CD deployment and rollback pipeline",
-    "date": "2026-10-30"
-  },
-  {
-    "repo": "pranav2329h",
-    "sha": "cf1881c",
-    "message": "feat: add animated GitHub profile README",
-    "date": "2026-10-30"
   }
 ]
