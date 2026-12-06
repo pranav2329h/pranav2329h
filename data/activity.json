@@ -1,5 +1,11 @@
 [
   {
+    "repo": "TensorTonic-Solutions",
+    "sha": "f7ea399",
+    "message": "Solve logistic-regression-training",
+    "date": "2026-12-05"
+  },
+  {
     "repo": "Krushisetu-web",
     "sha": "020831d",
     "message": "feat: setup buyer and farmer routes with components, localization, and navigation",
@@ -75,12 +81,6 @@
     "repo": "pranav2329h",
     "sha": "eafa20e",
     "message": "feat: add dynamic profile generation scripts, workflows, and theme assets",
-    "date": "2026-11-21"
-  },
-  {
-    "repo": "pranav2329h",
-    "sha": "1a8b0ee",
-    "message": "feat: add automated profile art generation and theme-aware assets",
     "date": "2026-11-21"
   }
 ]
