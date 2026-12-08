@@ -1,6 +1,30 @@
 [
   {
     "repo": "Krushisetu-web",
+    "sha": "239961d",
+    "message": "chore: add frontend reference report to gitignore",
+    "date": "2026-12-08"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "a9e3292",
+    "message": "chore: add gitignore to exclude frontend reference documentation",
+    "date": "2026-12-08"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "3772070",
+    "message": "feat: add admin reference data and documentation file",
+    "date": "2026-12-08"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "5b9c7af",
+    "message": "feat: add admin dashboard and frontend routing structure",
+    "date": "2026-12-08"
+  },
+  {
+    "repo": "Krushisetu-web",
     "sha": "5a8d2bd",
     "message": "feat: initialize Django backend with configuration and virtual environment dependencies",
     "date": "2026-12-07"
@@ -58,29 +82,5 @@
     "sha": "096b788",
     "message": "demo files delete",
     "date": "2026-12-02"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "247db2a",
-    "message": "this is the first commit to remove the add repo",
-    "date": "2026-12-02"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "c068eba",
-    "message": "Initial project upload",
-    "date": "2026-12-02"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "7b854a2",
-    "message": "first commit",
-    "date": "2026-12-02"
-  },
-  {
-    "repo": "pranav2329h",
-    "sha": "5cfa7a8",
-    "message": "feat: add automated dynamic profile art generation and update README layout",
-    "date": "2026-11-22"
   }
 ]
