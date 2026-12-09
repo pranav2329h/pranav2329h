@@ -1,6 +1,42 @@
 [
   {
     "repo": "Krushisetu-web",
+    "sha": "ecb35de",
+    "message": "feat: add backend listing serializers and API tests with initial frontend views and components",
+    "date": "2026-12-09"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "5fd6510",
+    "message": "feat: add account management library, frontend router setup, and model unit tests",
+    "date": "2026-12-09"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "c60f7d5",
+    "message": "feat: add backend and frontend implementation for buyers, accounts, and listings modules",
+    "date": "2026-12-09"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "b691485",
+    "message": "feat: initialize backend Django project and frontend React application structure",
+    "date": "2026-12-09"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "2286b7e",
+    "message": "feat: initialize django backend and react frontend architecture",
+    "date": "2026-12-09"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "d2e63ee",
+    "message": "feat: initialize Django backend and React frontend with authentication and admin modules",
+    "date": "2026-12-09"
+  },
+  {
+    "repo": "Krushisetu-web",
     "sha": "239961d",
     "message": "chore: add frontend reference report to gitignore",
     "date": "2026-12-08"
@@ -46,41 +82,5 @@
     "sha": "6db4769",
     "message": "feat: add frontend application structure and components",
     "date": "2026-12-05"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "e5169a3",
-    "message": "feat: add frontend components, pages, and routing configuration",
-    "date": "2026-12-05"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "e6bfaeb",
-    "message": "feat: implement frontend routing, header, and authentication components",
-    "date": "2026-12-05"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "d492629",
-    "message": "feat: initialize frontend application with core UI components and pages",
-    "date": "2026-12-04"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "bc2eb49",
-    "message": "feat: initialize frontend application with React and Tailwind CSS components",
-    "date": "2026-12-04"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "e9fda4e",
-    "message": "feat: initialize frontend project structure and dependencies",
-    "date": "2026-12-02"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "096b788",
-    "message": "demo files delete",
-    "date": "2026-12-02"
   }
 ]
