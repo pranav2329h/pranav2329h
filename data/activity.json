@@ -1,6 +1,24 @@
 [
   {
     "repo": "Krushisetu-web",
+    "sha": "e0ed3e2",
+    "message": "feat: add backend buyers and admin panel modules with frontend UI pages",
+    "date": "2026-12-10"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "24033bb",
+    "message": "feat: add modular admin panel with dashboard, user management, and layouts",
+    "date": "2026-12-10"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "5ba3e33",
+    "message": "feat: add crop listings state management and API integration library",
+    "date": "2026-12-10"
+  },
+  {
+    "repo": "Krushisetu-web",
     "sha": "ecb35de",
     "message": "feat: add backend listing serializers and API tests with initial frontend views and components",
     "date": "2026-12-09"
@@ -64,23 +82,5 @@
     "sha": "5a8d2bd",
     "message": "feat: initialize Django backend with configuration and virtual environment dependencies",
     "date": "2026-12-07"
-  },
-  {
-    "repo": "TensorTonic-Solutions",
-    "sha": "f7ea399",
-    "message": "Solve logistic-regression-training",
-    "date": "2026-12-05"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "020831d",
-    "message": "feat: setup buyer and farmer routes with components, localization, and navigation",
-    "date": "2026-12-05"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "6db4769",
-    "message": "feat: add frontend application structure and components",
-    "date": "2026-12-05"
   }
 ]
