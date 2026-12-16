@@ -1,5 +1,35 @@
 [
   {
+    "repo": "TensorTonic-Solutions",
+    "sha": "92bd355",
+    "message": "Solve dot-product",
+    "date": "2026-12-15"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "de87b7a",
+    "message": "docs: add backend documentation, API endpoints, and algorithm specifications",
+    "date": "2026-12-15"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "58ab638",
+    "message": "feat: initialize backend and frontend features for buyer interests and search recommendations",
+    "date": "2026-12-15"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "cf9d9ed",
+    "message": "add backend and frontend implementation for crop listings and boost algorithm",
+    "date": "2026-12-15"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "1ea9ea6",
+    "message": "feat: add crop listings backend and frontend components for smart search and boost features",
+    "date": "2026-12-15"
+  },
+  {
     "repo": "Krushisetu-web",
     "sha": "b18c8b3",
     "message": "the implelemtnatyion of the search instance of th4e system",
@@ -52,35 +82,5 @@
     "sha": "5ba3e33",
     "message": "feat: add crop listings state management and API integration library",
     "date": "2026-12-10"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "ecb35de",
-    "message": "feat: add backend listing serializers and API tests with initial frontend views and components",
-    "date": "2026-12-09"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "5fd6510",
-    "message": "feat: add account management library, frontend router setup, and model unit tests",
-    "date": "2026-12-09"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "c60f7d5",
-    "message": "feat: add backend and frontend implementation for buyers, accounts, and listings modules",
-    "date": "2026-12-09"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "b691485",
-    "message": "feat: initialize backend Django project and frontend React application structure",
-    "date": "2026-12-09"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "2286b7e",
-    "message": "feat: initialize django backend and react frontend architecture",
-    "date": "2026-12-09"
   }
 ]
