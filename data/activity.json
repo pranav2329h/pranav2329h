@@ -1,5 +1,35 @@
 [
   {
+    "repo": "Krushisetu-web",
+    "sha": "82f6b2e",
+    "message": "feat: add crop listings, smart boost algorithm, analytics, and frontend pages",
+    "date": "2026-12-16"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "5b8f4dc",
+    "message": "feat: add backend accounts module and frontend authentication pages",
+    "date": "2026-12-16"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "0680dd2",
+    "message": "feat: add backend documentation, management commands, and frontend listing features",
+    "date": "2026-12-16"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "d81100d",
+    "message": "feat: add payments and analytics modules with frontend admin panels",
+    "date": "2026-12-16"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "bbb20a1",
+    "message": "feat: initialize backend and frontend structure with core modules and admin panel",
+    "date": "2026-12-16"
+  },
+  {
     "repo": "TensorTonic-Solutions",
     "sha": "92bd355",
     "message": "Solve dot-product",
@@ -52,35 +82,5 @@
     "sha": "addb259",
     "message": "feat: initialize Django backend and React frontend with core models and views",
     "date": "2026-12-11"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "d514915",
-    "message": "feat: add core frontend UI components, pages, and internationalization support",
-    "date": "2026-12-11"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "f51e26d",
-    "message": "feat: add backend and frontend foundation for listings, buyers, and auth",
-    "date": "2026-12-11"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "e0ed3e2",
-    "message": "feat: add backend buyers and admin panel modules with frontend UI pages",
-    "date": "2026-12-10"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "24033bb",
-    "message": "feat: add modular admin panel with dashboard, user management, and layouts",
-    "date": "2026-12-10"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "5ba3e33",
-    "message": "feat: add crop listings state management and API integration library",
-    "date": "2026-12-10"
   }
 ]
