@@ -1,6 +1,18 @@
 [
   {
     "repo": "Krushisetu-web",
+    "sha": "86bcbf6",
+    "message": "feat: initialize backend and frontend structure with authentication and config",
+    "date": "2026-12-17"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "f85c38b",
+    "message": "feat: add Django settings configuration for Krushisetu API",
+    "date": "2026-12-17"
+  },
+  {
+    "repo": "Krushisetu-web",
     "sha": "82f6b2e",
     "message": "feat: add crop listings, smart boost algorithm, analytics, and frontend pages",
     "date": "2026-12-16"
@@ -69,18 +81,6 @@
     "repo": "Krushisetu-web",
     "sha": "d42f8dd",
     "message": "test: add comprehensive test suite for admin API",
-    "date": "2026-12-11"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "4b2ee49",
-    "message": "docs: add backend README and update project configuration files",
-    "date": "2026-12-11"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "addb259",
-    "message": "feat: initialize Django backend and React frontend with core models and views",
     "date": "2026-12-11"
   }
 ]
