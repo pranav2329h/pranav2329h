@@ -1,51 +1,16 @@
 {
   "username": "pranav2329h",
-  "fetched_at": "2026-12-19T12:14:53Z",
+  "fetched_at": "2026-12-20T12:23:27Z",
   "total": 540,
-  "day_count": 371,
+  "day_count": 365,
   "level_counts": [
-    230,
+    225,
     86,
-    37,
+    36,
     13,
     5
   ],
   "days": [
-    {
-      "date": "2025-12-14",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-12-15",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-12-16",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-12-17",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-12-18",
-      "level": 2,
-      "count": 7
-    },
-    {
-      "date": "2025-12-19",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-12-20",
-      "level": 0,
-      "count": 0
-    },
     {
       "date": "2025-12-21",
       "level": 1,
@@ -1865,6 +1830,11 @@
       "date": "2026-12-19",
       "level": 2,
       "count": 4
+    },
+    {
+      "date": "2026-12-20",
+      "level": 0,
+      "count": 0
     }
   ]
 }
