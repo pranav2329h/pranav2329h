@@ -1,6 +1,12 @@
 [
   {
     "repo": "Krushisetu-web",
+    "sha": "69c9525",
+    "message": "feat: add Docker deployment configuration and backend test updates",
+    "date": "2026-12-21"
+  },
+  {
+    "repo": "Krushisetu-web",
     "sha": "86bcbf6",
     "message": "feat: initialize backend and frontend structure with authentication and config",
     "date": "2026-12-17"
@@ -76,11 +82,5 @@
     "sha": "b18c8b3",
     "message": "the implelemtnatyion of the search instance of th4e system",
     "date": "2026-12-14"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "d42f8dd",
-    "message": "test: add comprehensive test suite for admin API",
-    "date": "2026-12-11"
   }
 ]
