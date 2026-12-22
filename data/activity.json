@@ -1,6 +1,12 @@
 [
   {
     "repo": "Krushisetu-web",
+    "sha": "6c70857",
+    "message": "feat: add CI/CD workflows, Docker configuration, and backend analytics and tests",
+    "date": "2026-12-22"
+  },
+  {
+    "repo": "Krushisetu-web",
     "sha": "69c9525",
     "message": "feat: add Docker deployment configuration and backend test updates",
     "date": "2026-12-21"
@@ -76,11 +82,5 @@
     "sha": "1ea9ea6",
     "message": "feat: add crop listings backend and frontend components for smart search and boost features",
     "date": "2026-12-15"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "b18c8b3",
-    "message": "the implelemtnatyion of the search instance of th4e system",
-    "date": "2026-12-14"
   }
 ]
