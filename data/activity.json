@@ -1,5 +1,23 @@
 [
   {
+    "repo": "DaimondHill-Resort",
+    "sha": "09d43b5",
+    "message": "feat: initialize frontend application with resort components and assets",
+    "date": "2026-12-23"
+  },
+  {
+    "repo": "DaimondHill-Resort",
+    "sha": "6e4eb37",
+    "message": "feat: add global styles, final call-to-action component, and tiger asset",
+    "date": "2026-12-23"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "0dc50e3",
+    "message": "docs: add backend documentation, server management guides, and deployment scripts",
+    "date": "2026-12-23"
+  },
+  {
     "repo": "Krushisetu-web",
     "sha": "6c70857",
     "message": "feat: add CI/CD workflows, Docker configuration, and backend analytics and tests",
@@ -63,24 +81,6 @@
     "repo": "Krushisetu-web",
     "sha": "de87b7a",
     "message": "docs: add backend documentation, API endpoints, and algorithm specifications",
-    "date": "2026-12-15"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "58ab638",
-    "message": "feat: initialize backend and frontend features for buyer interests and search recommendations",
-    "date": "2026-12-15"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "cf9d9ed",
-    "message": "add backend and frontend implementation for crop listings and boost algorithm",
-    "date": "2026-12-15"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "1ea9ea6",
-    "message": "feat: add crop listings backend and frontend components for smart search and boost features",
     "date": "2026-12-15"
   }
 ]
