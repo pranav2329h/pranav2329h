@@ -1,5 +1,35 @@
 [
   {
+    "repo": "pranav2329h",
+    "sha": "acd438e",
+    "message": "feat: add automated profile art workflow and update info card asset",
+    "date": "2026-12-24"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "f4ef561",
+    "message": "Add manual backup to your own computer",
+    "date": "2026-12-24"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "19780f1",
+    "message": "Leave backups for later; keep the backup alert quiet until the first backup",
+    "date": "2026-12-24"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "06e3a25",
+    "message": "docs: add complete server deployment guide and PDF",
+    "date": "2026-12-24"
+  },
+  {
+    "repo": "Krushisetu-web",
+    "sha": "2a63b47",
+    "message": "feat: add server monitoring, automated backups, and CI security workflows",
+    "date": "2026-12-23"
+  },
+  {
     "repo": "DaimondHill-Resort",
     "sha": "09d43b5",
     "message": "feat: initialize frontend application with resort components and assets",
@@ -52,35 +82,5 @@
     "sha": "5b8f4dc",
     "message": "feat: add backend accounts module and frontend authentication pages",
     "date": "2026-12-16"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "0680dd2",
-    "message": "feat: add backend documentation, management commands, and frontend listing features",
-    "date": "2026-12-16"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "d81100d",
-    "message": "feat: add payments and analytics modules with frontend admin panels",
-    "date": "2026-12-16"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "bbb20a1",
-    "message": "feat: initialize backend and frontend structure with core modules and admin panel",
-    "date": "2026-12-16"
-  },
-  {
-    "repo": "TensorTonic-Solutions",
-    "sha": "92bd355",
-    "message": "Solve dot-product",
-    "date": "2026-12-15"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "de87b7a",
-    "message": "docs: add backend documentation, API endpoints, and algorithm specifications",
-    "date": "2026-12-15"
   }
 ]
