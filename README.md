@@ -19,7 +19,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/titles/about.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/light/titles/about.svg" /><img src="./assets/dark/titles/about.svg" width="100%" alt="01 · The Engineer" /></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/info-card.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/light/info-card.svg" /><img src="./assets/dark/info-card.svg" width="100%" alt="Identity card: my photo animates from 8-bit pixel art to hi-res to ASCII, next to quick facts" /></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/info-card.svg" /><source media="(prefers-color-scheme: light)" srcset="./assets/light/info-card.svg" /><img src="./assets/dark/info-card.svg" width="100%" alt="Identity card: a neon hologram of me resolves into my photo, next to quick facts" /></picture>
 
 <p><em>I build intelligent systems end to end, from training explainable ML models<br />
 to shipping them behind clean React interfaces on containerised AWS infrastructure.</em></p>

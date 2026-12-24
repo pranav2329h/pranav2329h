@@ -105,7 +105,7 @@ def main():
 
 {asset("titles/about.svg", "01 · The Engineer")}
 
-{asset("info-card.svg", "Identity card: my photo animates from 8-bit pixel art to hi-res to ASCII, next to quick facts")}
+{asset("info-card.svg", "Identity card: a neon hologram of me resolves into my photo, next to quick facts")}
 
 <p><em>I build intelligent systems end to end, from training explainable ML models<br />
 to shipping them behind clean React interfaces on containerised AWS infrastructure.</em></p>

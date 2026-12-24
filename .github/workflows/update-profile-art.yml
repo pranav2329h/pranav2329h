@@ -2,7 +2,12 @@ name: Update profile art
 
 on:
   schedule:
-    - cron: "17 6 * * *" # daily
+    # GitHub often starts scheduled runs hours late and sometimes drops them, so try
+    # several times a day. The "check" step skips the rest once today's refresh is in.
+    - cron: "17 0 * * *"
+    - cron: "17 6 * * *"
+    - cron: "17 12 * * *"
+    - cron: "17 18 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -26,8 +31,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main # the latest commit, even if this run waited in the queue
+
+      - name: Check whether today's refresh is already in
+        id: check
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && grep -q "\"fetched_at\": \"$(date -u +%F)" data/contributions.json; then
+            echo "Already refreshed today, nothing to do."
+            echo "fresh=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Set up Python
+        if: steps.check.outputs.fresh != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -35,29 +51,35 @@ jobs:
           cache-dependency-path: scripts/requirements.txt
 
       - name: Install dependencies
+        if: steps.check.outputs.fresh != 'true'
         run: pip install -r scripts/requirements.txt
 
       - name: Fetch contribution calendar
+        if: steps.check.outputs.fresh != 'true'
         env:
           GITHUB_USERNAME: ${{ github.repository_owner }}
         run: python scripts/fetch_contributions.py
 
       - name: Fetch repository metadata
+        if: steps.check.outputs.fresh != 'true'
         env:
           GITHUB_USERNAME: ${{ github.repository_owner }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/fetch_repos.py
 
       - name: Fetch recent commits for the live feed
+        if: steps.check.outputs.fresh != 'true'
         env:
           GITHUB_USERNAME: ${{ github.repository_owner }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/fetch_activity.py
 
       - name: Render SVGs and README
+        if: steps.check.outputs.fresh != 'true'
         run: python scripts/build.py
 
       - name: Commit refreshed art
+        if: steps.check.outputs.fresh != 'true'
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "chore: refresh profile art [skip ci]"

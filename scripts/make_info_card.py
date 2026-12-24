@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Generate the identity card: animated pixel-art portrait + neofetch facts.
+"""Generate the identity card: animated hologram portrait + neofetch facts.
 
-Portrait loop (CYCLE seconds):
-  1. 8-bit pixels pop in one by one          (pixel art, 24x30 grid, quantised palette)
-  2. pixels burst away revealing 48x60 sprite (de-pixelation)
-  3. sprite resolves into the real photo      (scan beam + HUD)
-  4. RGB glitch slices
-  5. photo dissolves into an ASCII rendering, then fades out and loops
+Portrait loop (CYCLE seconds), in front of slowly rotating neon rings:
+  1. neon halftone dots ripple outwards from the face
+  2. a light beam sweeps upwards, turning the dots into the real photo
+  3. a target reticle locks on to the face while the photo slowly zooms
+  4. the photo splits into vertical strips that slide away, then it loops
 
-The photo comes from data/avatar.jpg (create it with scripts/set_photo.py). Without
-it, an animated monogram is shown instead. Live stats come from contributions.json.
+The photo comes from data/avatar.jpg (create it with scripts/set_photo.py). A plain
+white background is cut out automatically. Without a photo, an animated monogram is
+shown instead. Live stats come from contributions.json.
 """
 import base64
 import io
-import random
+import math
 
 from contrib_stats import compute_stats
 from theme import (AVATAR, MONO, SANS, THEMES, esc, load_json, load_profile, neon_gradient,
@@ -22,76 +22,108 @@ from theme import (AVATAR, MONO, SANS, THEMES, esc, load_json, load_profile, neo
 W, H = 1200, 540
 PX, PY, PW, PH = 40, 76, 336, 420          # photo frame (4:5)
 ROW_X, VAL_X, ROW_Y0, ROW_STEP = 430, 570, 150, 28
-GRID_C, GRID_R = 24, 30                     # pop-in pixel grid (14px cells)
-SPRITE_C, SPRITE_R = 48, 60                 # intermediate sprite
-ASCII_COLS, ASCII_ROWS = 48, 36
-RAMP = " .:-=+*#%@"
-ASCII_THRESHOLD = 0.42                      # raise if the background is noisy
-CYCLE = 16
-POP_SPREAD = 1.6                            # seconds over which pixels pop in
+FX, FY = PX + PW * 0.5, PY + PH * 0.39     # face centre inside the frame
+DOT = 8                                     # halftone cell size in px
+RINGS = 14                                  # ripple groups, animated one after another
+STRIPS = 7                                  # vertical strips for the exit
+CYCLE = 14
+BEAM = (0.20, 0.34)                         # when the beam sweeps, as fractions of CYCLE
 
 
-def b64png(img) -> str:
-    buf = io.BytesIO()
-    img.save(buf, "PNG", optimize=True)
-    return base64.b64encode(buf.getvalue()).decode("ascii")
+def cut_out(img):
+    """Make a plain white background transparent, keeping soft hair edges."""
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+    # Flood from the top corners only, so an enclosed white shirt is never removed.
+    key = (255, 0, 255)
+    flood = img.copy()
+    for corner in ((0, 0), (img.width - 1, 0)):
+        if min(img.getpixel(corner)) > 235:
+            ImageDraw.floodfill(flood, corner, key, thresh=40)
+    r, g, b = ImageChops.difference(flood, Image.new("RGB", img.size, key)).split()
+    background = ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: 0 if v else 255)
+
+    # Next to the background, darkness is a good estimate of coverage.
+    near = background.filter(ImageFilter.MaxFilter(7))
+    # Around the hair (upper half) look further in, for white trapped between curls, but
+    # only at grey pixels so skin stays solid.
+    grey = img.convert("HSV").getchannel("S").point(lambda v: 255 if v < 50 else 0)
+    curls = ImageChops.darker(background.filter(ImageFilter.MaxFilter(41)), grey)
+    curls.paste(0, (0, img.height // 2, img.width, img.height))
+    near = ImageChops.lighter(near, curls)
+    coverage = img.convert("L").point(lambda v: max(0, min(255, round((245 - v) * 255 / 165))))
+    alpha = Image.composite(coverage, Image.new("L", img.size, 255), near)
+    alpha = Image.composite(Image.new("L", img.size, 0), alpha, background)
+
+    # Remove the white that bled into half-covered pixels, so there is no pale halo.
+    data = bytearray()
+    for (red, green, blue), a in zip(zip(*[iter(img.tobytes())] * 3), alpha.tobytes()):
+        for v in (red, green, blue):
+            data.append(max(0, min(255, 255 - (255 - v) * 255 // a)) if a else 0)
+        data.append(a)
+    return Image.frombytes("RGBA", img.size, bytes(data))
 
 
 def load_avatar():
     """Prepare every representation of the photo the animation needs, or None."""
     if not AVATAR.exists():
         return None
-    from PIL import Image, ImageEnhance, ImageFilter, ImageOps  # only needed when a photo is present
+    from PIL import Image, ImageOps  # only needed when a photo is present
 
     img = ImageOps.exif_transpose(Image.open(AVATAR)).convert("RGB")
     img = ImageOps.fit(img, (PW * 3 // 2, PH * 3 // 2), Image.Resampling.LANCZOS, centering=(0.5, 0.35))
+    cut = cut_out(img)
     buf = io.BytesIO()
-    img.save(buf, "JPEG", quality=80, optimize=True, progressive=True)
+    cut.save(buf, "WEBP", quality=86, method=6)
 
-    # Pixel art: shrink, punch up saturation, quantise to a small retro palette.
-    punchy = ImageEnhance.Color(ImageEnhance.Contrast(img).enhance(1.15)).enhance(1.25)
-    grid = punchy.resize((GRID_C, GRID_R), Image.Resampling.BOX).quantize(16, Image.Quantize.MEDIANCUT).convert("RGB")
-    sprite = punchy.resize((SPRITE_C, SPRITE_R), Image.Resampling.BOX).quantize(32, Image.Quantize.MEDIANCUT).convert("RGB")
-
-    # Equalise + edge-enhance so features survive the 48x36 downsample.
-    gray = ImageOps.equalize(img.convert("L")).filter(ImageFilter.EDGE_ENHANCE_MORE)
-    small = gray.resize((ASCII_COLS, ASCII_ROWS), Image.Resampling.LANCZOS)
+    size = (PW // DOT, PH // DOT)
     return {
-        "jpeg": base64.b64encode(buf.getvalue()).decode("ascii"),
-        "grid": list(zip(*[iter(grid.tobytes())] * 3)),  # RGB byte triples
-        "sprite": b64png(sprite),
-        "ascii": small,
+        "photo": base64.b64encode(buf.getvalue()).decode("ascii"),
+        "tone": ImageOps.autocontrast(img.convert("L")).resize(size, Image.Resampling.BOX),
+        "alpha": cut.getchannel("A").resize(size, Image.Resampling.BOX),
     }
 
 
-def ink(b: int) -> float:
-    """Map brightness to glyph density: light walls go blank, hair/glasses/shirt go dense."""
-    return max(0.0, (1 - b / 255 - ASCII_THRESHOLD) / (1 - ASCII_THRESHOLD)) ** 0.75
+def halftone(t, avatar):
+    """Dots sized by tone, grouped into rings so they can ripple out from the face."""
+    tone, alpha = avatar["tone"], avatar["alpha"]
+    rings = [[] for _ in range(RINGS)]
+    far = math.hypot(PW / 2, PY + PH - FY)
+    top = (PH - tone.height * DOT) / 2
+    for r in range(tone.height):
+        for c in range(tone.width):
+            if alpha.getpixel((c, r)) < 110:
+                continue
+            v = tone.getpixel((c, r)) / 255
+            size = v if t.name == "dark" else 1 - v  # light on dark, ink on light
+            cx, cy = PX + (c + .5) * DOT, PY + top + (r + .5) * DOT
+            ring = min(RINGS - 1, int(math.hypot(cx - FX, cy - FY) / far * RINGS))
+            rings[ring].append(f'<circle cx="{cx:g}" cy="{cy:g}" r="{0.9 + 3.3 * size:.1f}"/>')
+    return "".join(f'<g class="ring" style="animation-delay:{i * .09:.2f}s">{"".join(dots)}</g>'
+                   for i, dots in enumerate(rings))
 
 
-def ascii_rows(small):
-    # The photo has a bright background, so dark areas (hair, glasses, shirt) get the
-    # densest glyphs - it reads like an ink sketch in both themes.
-    px = small.tobytes()  # one byte per pixel (mode L)
-    return [
-        "".join(RAMP[min(len(RAMP) - 1, int(ink(b) * len(RAMP)))] for b in px[y * ASCII_COLS:(y + 1) * ASCII_COLS])
-        for y in range(ASCII_ROWS)
-    ]
+def beam_clip(cid, start, end):
+    """Clip rect animated between two (y, height) states while the beam sweeps."""
+    b0, b1 = BEAM
+    anims = "".join(
+        f'<animate attributeName="{name}" values="{v0};{v0};{v1};{v1}" keyTimes="0;{b0};{b1};1" dur="{CYCLE}s" '
+        f'repeatCount="indefinite"/>' for name, v0, v1 in zip(("y", "height"), start, end) if v0 != v1)
+    return f'<clipPath id="{cid}"><rect x="{PX}" y="{end[0]}" width="{PW}" height="{end[1]}">{anims}</rect></clipPath>'
 
 
-def pixel_layer(grid, x, y):
-    rng = random.Random(42)
-    cw, ch = PW / GRID_C, PH / GRID_R
-    cells = []
-    for r in range(GRID_R):
-        for c in range(GRID_C):
-            red, green, blue = grid[r * GRID_C + c]
-            delay = rng.uniform(0, POP_SPREAD) * 0.6 + (r / GRID_R) * POP_SPREAD * 0.4  # loosely top-down
-            cells.append(
-                f'<rect x="{x + c * cw:.0f}" y="{y + r * ch:.0f}" width="{cw + .5:g}" height="{ch + .5:g}" '
-                f'fill="#{red:02x}{green:02x}{blue:02x}" style="animation-delay:{delay:.2f}s"/>'
-            )
-    return "".join(cells)
+def halo():
+    rings = [(118, 2, "150 90 20 111", "26s", ""), (140, 1.5, "4 10", "40s", " rev"), (166, 2.5, "210 311", "18s", "")]
+    return "".join(
+        f'<circle class="halo{rev}" cx="{FX:g}" cy="{FY:g}" r="{r}" fill="none" stroke="url(#neon)" stroke-width="{sw}" '
+        f'stroke-dasharray="{dash}" opacity=".7" style="animation-duration:{dur}"/>' for r, sw, dash, dur, rev in rings)
+
+
+def reticle(t):
+    hw, hh, s = 78, 98, 20
+    d = "".join(f"M{FX + sx * hw:g} {FY + sy * (hh - s):g}V{FY + sy * hh:g}H{FX + sx * (hw - s):g}"
+                for sx in (-1, 1) for sy in (-1, 1))
+    return (f'<g class="lock"><path d="{d}" fill="none" stroke="{t.c1}" stroke-width="2.5"/></g>')
 
 
 def photo_panel(t, avatar, handle):
@@ -102,34 +134,22 @@ def photo_panel(t, avatar, handle):
         '<g clip-path="url(#frame)">',
     ]
     if avatar:
-        # Embed the JPEG once; every layer that needs it references it with <use>.
-        photo_def = (f'<image id="ph" href="data:image/jpeg;base64,{avatar["jpeg"]}" x="{x}" y="{y}" width="{w}" height="{h}" '
-                     f'preserveAspectRatio="xMidYMid slice"/>')
-        photo = '<use href="#ph"/>'
-        cell_h = h / ASCII_ROWS
-        ascii_text = "".join(
-            f'<text x="{x + 4}" y="{y + (i + 1) * cell_h - 2:.1f}" textLength="{w - 8}" lengthAdjust="spacingAndGlyphs" '
-            f'xml:space="preserve">{esc(r)}</text>'
-            for i, r in enumerate(ascii_rows(avatar["ascii"]))
-        )
-        slices = "".join(
-            f'<clipPath id="s{i}"><rect x="{x}" y="{y + sy}" width="{w}" height="{sh}"/></clipPath>'
-            for i, (sy, sh) in enumerate([(84, 24), (176, 14), (300, 34)])
-        )
+        # Embed the photo once; every strip references it with <use>.
+        sw = w / STRIPS
+        strips = "".join(f'<clipPath id="v{i}"><rect x="{x + i * sw:g}" y="{y}" width="{sw + .5:g}" height="{h}"/></clipPath>'
+                         for i in range(STRIPS))
         out += [
-            f"<defs>{photo_def}{slices}"
-            f'<clipPath id="decode"><rect x="{x}" y="{y}" width="{w}" height="0">'
-            f'<animate attributeName="height" values="0;0;{h};{h}" keyTimes="0;0.78;0.88;1" dur="{CYCLE}s" repeatCount="indefinite"/>'
-            f"</rect></clipPath></defs>",
-            f'<g class="photo">{photo}<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#tint)"/></g>',
-            *(f'<g class="glitch g{i}" clip-path="url(#s{i})">{photo}'
-              f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{c}" opacity=".35"/></g>'
-              for i, c in enumerate([t.c1, t.c3, t.c2])),
-            f'<image class="sprite" href="data:image/png;base64,{avatar["sprite"]}" x="{x}" y="{y}" width="{w}" height="{h}" '
-            f'preserveAspectRatio="none" image-rendering="optimizeSpeed" style="image-rendering:pixelated"/>',
-            f'<g class="pxs">{pixel_layer(avatar["grid"], x, y)}</g>',
-            f'<rect class="asciibg" x="{x}" y="{y}" width="{w}" height="{h}" fill="{t.bg}"/>',
-            f'<g class="ascii" clip-path="url(#decode)">{ascii_text}</g>',
+            f'<defs><image id="ph" href="data:image/webp;base64,{avatar["photo"]}" x="{x}" y="{y}" width="{w}" height="{h}"/>'
+            f"{strips}{beam_clip('shown', (y + h, 0), (y, h))}{beam_clip('dotted', (y, h), (y, 0))}</defs>",
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#glow)"/>',
+            halo(),
+            f'<g clip-path="url(#dotted)" fill="url(#dots)">{halftone(t, avatar)}</g>',
+            '<g clip-path="url(#shown)"><g class="zoom">',
+            *(f'<g class="{"up" if i % 2 else "down"}" style="animation-delay:{i * .06:.2f}s">'
+              f'<g clip-path="url(#v{i})"><use href="#ph"/></g></g>' for i in range(STRIPS)),
+            "</g></g>",
+            reticle(t),
+            f'<rect class="sweep" x="{x}" y="{y + h}" width="{w}" height="60" fill="url(#beam)"/>',
         ]
     else:
         out += [
@@ -140,7 +160,6 @@ def photo_panel(t, avatar, handle):
         ]
     out += [
         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#crt)"/>',
-        f'<rect class="scan" x="{x}" y="{y - 70}" width="{w}" height="70" fill="url(#beam)"/>',
         f'<rect x="{x}" y="{y}" width="{w}" height="44" fill="url(#shadeTop)"/>',
         f'<rect x="{x}" y="{y + h - 54}" width="{w}" height="54" fill="url(#shade)"/>',
         "</g>",
@@ -148,7 +167,7 @@ def photo_panel(t, avatar, handle):
         f'{"REC" if avatar else "ID.CARD"}</text>',
     ]
     if avatar:
-        for cls, label in (("lbl1", "8-BIT ▸ 24×30"), ("lbl2", "RGB ✔ HI-RES"), ("lbl3", "ASCII ▸ TXT")):
+        for cls, label in (("lbl1", "HOLOGRAM ▸ SYNC"), ("lbl2", "IDENTITY ✔ LOCKED")):
             out.append(f'<text class="hud {cls}" x="{x + w - 16}" y="{y + 27}" text-anchor="end">{label}</text>')
     else:
         out.append(f'<text class="hud" x="{x + w - 16}" y="{y + 27}" text-anchor="end">v1.0</text>')
@@ -165,18 +184,23 @@ def photo_panel(t, avatar, handle):
     return out
 
 
-# Phase keyframes (percent of CYCLE). Pixels own delays shift them by <= POP_SPREAD s.
+# Phase keyframes, in percent of CYCLE. The sweep must match BEAM, which drives the clips.
 PHASE_CSS = f"""
-@keyframes px{{0%{{opacity:0;transform:scale(0)}}4%{{opacity:1;transform:scale(1)}}29%{{opacity:1;transform:scale(1)}}33%,100%{{opacity:0;transform:scale(2.2)}}}}
-.pxs rect{{opacity:0;transform-box:fill-box;transform-origin:center;animation:px {CYCLE}s cubic-bezier(.2,.8,.2,1) infinite both}}
-@keyframes sprite{{0%,16%{{opacity:0}}17%,40%{{opacity:1}}45%,100%{{opacity:0}}}}.sprite{{animation:sprite {CYCLE}s steps(1,end) infinite}}
-@keyframes photo{{0%,16%{{opacity:0}}17%,82%{{opacity:1}}86%,100%{{opacity:0}}}}.photo{{animation:photo {CYCLE}s linear infinite}}
-@keyframes glitch{{0%,71.9%{{opacity:0;transform:none}}72%{{opacity:1;transform:translateX(-14px)}}73%{{transform:translateX(12px)}}74%{{transform:translateX(-7px)}}75%{{transform:translateX(9px)}}76%,100%{{opacity:0;transform:none}}}}
-.glitch{{opacity:0;animation:glitch {CYCLE}s steps(1) infinite}}.g1{{animation-delay:-.15s}}.g2{{animation-delay:.1s}}
-@keyframes ascii{{0%,77%{{opacity:0}}80%,95%{{opacity:1}}99%,100%{{opacity:0}}}}.ascii,.asciibg{{animation:ascii {CYCLE}s linear infinite}}
-@keyframes lbl1{{0%,40%{{opacity:1}}42%,100%{{opacity:0}}}}.lbl1{{animation:lbl1 {CYCLE}s steps(1) infinite}}
-@keyframes lbl2{{0%,41%{{opacity:0}}42%,78%{{opacity:1}}79%,100%{{opacity:0}}}}.lbl2{{opacity:0;animation:lbl2 {CYCLE}s steps(1) infinite}}
-@keyframes lbl3{{0%,78%{{opacity:0}}79%,100%{{opacity:1}}}}.lbl3{{opacity:0;animation:lbl3 {CYCLE}s steps(1) infinite}}
+@keyframes ring{{0%{{opacity:0;transform:scale(.55)}}6%{{opacity:1;transform:scale(1.05)}}9%,40%{{opacity:1;transform:none}}41%,100%{{opacity:0;transform:none}}}}
+.ring{{transform-origin:{FX:g}px {FY:g}px;animation:ring {CYCLE}s ease-out infinite both}}
+@keyframes sweep{{0%,{BEAM[0] * 100:g}%{{opacity:0;transform:none}}{BEAM[0] * 100 + .1:g}%{{opacity:1;transform:none}}{BEAM[1] * 100:g}%{{opacity:1;transform:translateY(-{PH}px)}}{BEAM[1] * 100 + .1:g}%,100%{{opacity:0;transform:translateY(-{PH}px)}}}}
+.sweep{{opacity:0;animation:sweep {CYCLE}s linear infinite}}
+@keyframes zoom{{0%,34%{{transform:none}}90%,100%{{transform:scale(1.03)}}}}
+.zoom{{transform-origin:{FX:g}px {PY + PH}px;animation:zoom {CYCLE}s ease-in-out infinite}}
+@keyframes up{{0%,88%{{transform:none}}95%,100%{{transform:translateY(-{PH + 40}px)}}}}
+@keyframes down{{0%,88%{{transform:none}}95%,100%{{transform:translateY({PH + 40}px)}}}}
+.up,.down{{animation:up {CYCLE}s cubic-bezier(.7,0,.84,0) infinite both}}.down{{animation-name:down}}
+@keyframes lock{{0%,37%{{opacity:0;transform:scale(1.7)}}42%{{opacity:1;transform:scale(.95)}}44%{{opacity:1;transform:none}}46%{{opacity:.2}}48%,60%{{opacity:1;transform:none}}65%,100%{{opacity:0;transform:none}}}}
+.lock{{opacity:0;transform-origin:{FX:g}px {FY:g}px;animation:lock {CYCLE}s ease-out infinite}}
+@keyframes halo{{to{{transform:rotate(360deg)}}}}
+.halo{{transform-origin:{FX:g}px {FY:g}px;animation:halo 26s linear infinite}}.rev{{animation-direction:reverse}}
+@keyframes lbl1{{0%,41.9%{{opacity:1}}42%,95%{{opacity:0}}95.1%,100%{{opacity:1}}}}.lbl1{{animation:lbl1 {CYCLE}s steps(1) infinite}}
+@keyframes lbl2{{0%,41.9%{{opacity:0}}42%,95%{{opacity:1}}95.1%,100%{{opacity:0}}}}.lbl2{{opacity:0;animation:lbl2 {CYCLE}s steps(1) infinite}}
 """
 
 
@@ -188,18 +212,20 @@ def render(t, profile, stats, avatar):
     rows.append(("UPTIME", f"Shipping on GitHub since {profile['since']}"))
 
     out = [
-        svg_open(W, H, f"{profile['name']} identity card with animated pixel-art portrait"),
+        svg_open(W, H, f"{profile['name']} identity card with animated hologram portrait"),
         "<defs>",
         neon_gradient(t, "neon", dur="5s"),
         f'<pattern id="crt" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#000" opacity=".12"/></pattern>',
-        f'<linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{t.c1}" stop-opacity="0"/>'
-        f'<stop offset=".85" stop-color="{t.c1}" stop-opacity=".25"/><stop offset="1" stop-color="{t.c1}" stop-opacity=".9"/></linearGradient>',
+        f'<linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{t.c1}"/>'
+        f'<stop offset=".06" stop-color="{t.c1}" stop-opacity=".45"/><stop offset="1" stop-color="{t.c1}" stop-opacity="0"/></linearGradient>',
+        f'<radialGradient id="glow" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="{t.c1}" stop-opacity=".5"/>'
+        f'<stop offset=".55" stop-color="{t.c2}" stop-opacity=".32"/><stop offset="1" stop-color="{t.c2}" stop-opacity=".1"/></radialGradient>',
+        f'<linearGradient id="dots" gradientUnits="userSpaceOnUse" x1="{PX}" y1="{PY}" x2="{PX + PW}" y2="{PY + PH}">'
+        f'<stop offset="0" stop-color="{t.c1}"/><stop offset=".55" stop-color="{t.c2}"/><stop offset="1" stop-color="{t.c3}"/></linearGradient>',
         f'<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{t.bg}" stop-opacity="0"/>'
         f'<stop offset="1" stop-color="{t.bg}" stop-opacity=".92"/></linearGradient>',
         f'<linearGradient id="shadeTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{t.bg}" stop-opacity=".75"/>'
         f'<stop offset="1" stop-color="{t.bg}" stop-opacity="0"/></linearGradient>',
-        f'<linearGradient id="tint" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{t.c1}" stop-opacity=".08"/>'
-        f'<stop offset="1" stop-color="{t.c2}" stop-opacity=".14"/></linearGradient>',
         "</defs>",
         "<style>",
         f".k{{font:700 15px {MONO};fill:{t.c1}}}",
@@ -208,9 +234,7 @@ def render(t, profile, stats, avatar):
         f".hud{{font:700 11px {MONO};fill:{t.text};letter-spacing:1.5px}}",
         f".tag{{font:700 12px {MONO};fill:{t.text};letter-spacing:1.5px}}",
         f".mono{{font:800 92px {SANS}}}",
-        f"g.ascii text{{font:700 11.6px {MONO};fill:{t.c1}}}",
         PHASE_CSS,
-        f"@keyframes scan{{from{{transform:translateY(0)}}to{{transform:translateY({PH + 70}px)}}}}.scan{{animation:scan 3.2s linear infinite}}",
         "@keyframes trail{to{stroke-dashoffset:-1000}}.trail{animation:trail 6s linear infinite}",
         "@keyframes spin{to{transform:rotate(360deg)}}",
         f".spin{{transform-origin:{PX + PW / 2}px {PY + PH / 2 - 20}px;animation:spin 8s linear infinite}}",
