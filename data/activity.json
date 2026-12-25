@@ -1,6 +1,12 @@
 [
   {
     "repo": "pranav2329h",
+    "sha": "af013ab",
+    "message": "feat: add automated profile assets, build scripts, and GitHub action for contribution snake",
+    "date": "2026-12-25"
+  },
+  {
+    "repo": "pranav2329h",
     "sha": "66cdf3f",
     "message": "feat: add profile assets, build scripts, and contribution snake workflow",
     "date": "2026-12-25"
@@ -76,11 +82,5 @@
     "sha": "f85c38b",
     "message": "feat: add Django settings configuration for Krushisetu API",
     "date": "2026-12-17"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "82f6b2e",
-    "message": "feat: add crop listings, smart boost algorithm, analytics, and frontend pages",
-    "date": "2026-12-16"
   }
 ]
