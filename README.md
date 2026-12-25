@@ -55,12 +55,14 @@ to shipping them behind clean React interfaces on containerised AWS infrastructu
 
 <img src="./assets/dark/feed.svg" width="100%" alt="Live feed of my latest commits, scrolling" />
 
-<img src="https://raw.githubusercontent.com/pranav2329h/pranav2329h/output/snake-dark.svg" width="100%" alt="Snake eating my contribution graph" />
+<img src="./assets/dark/snake.svg" width="100%" alt="Snake eating my contribution graph" />
 
 <img src="./assets/dark/titles/insights.svg" width="100%" alt="07 · GitHub Analytics" />
 
-<img src="https://github-readme-stats.vercel.app/api?username=pranav2329h&show_icons=true&hide_rank=true&include_all_commits=true&bg_color=000000&title_color=00FF6A&icon_color=22E6FF&text_color=DBFFE8&border_color=14402A&border_radius=14" width="49%" alt="GitHub stats" />
-<img src="https://github-readme-stats.vercel.app/api/top-langs/?username=pranav2329h&layout=compact&langs_count=8&bg_color=000000&title_color=00FF6A&text_color=DBFFE8&border_color=14402A&border_radius=14" width="49%" alt="Top languages" />
+<img src="./assets/dark/stats.svg" width="49%" alt="GitHub totals" />
+<img src="./assets/dark/languages.svg" width="49%" alt="Most used languages" />
+
+<img src="./assets/dark/velocity.svg" width="100%" alt="Contributions per week over the last year" />
 
 <a href="https://github.com/pranav2329h/TensorTonic-Solutions"><img src="https://www.tensortonic.com/api/badge/pranav2329h.svg" width="60%" alt="TensorTonic verified ML solutions" /></a>
 

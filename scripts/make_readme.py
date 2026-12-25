@@ -35,14 +35,6 @@ def main():
         "font": "JetBrains Mono", "weight": 600, "size": 20, "duration": 2600, "pause": 900,
         "color": hexs(t.c1), "background": hexs(t.bg), "center": "true", "vCenter": "true", "width": 720,
         "lines": ";".join(p["typing"])}))
-    stats = ("https://github-readme-stats.vercel.app/api?" + urlencode({
-        "username": user, "show_icons": "true", "hide_rank": "true", "include_all_commits": "true",
-        "bg_color": hexs(t.bg), "title_color": hexs(t.c1), "icon_color": hexs(t.c2),
-        "text_color": hexs(t.text), "border_color": hexs(t.line), "border_radius": 14}))
-    langs = ("https://github-readme-stats.vercel.app/api/top-langs/?" + urlencode({
-        "username": user, "layout": "compact", "langs_count": 8, "bg_color": hexs(t.bg),
-        "title_color": hexs(t.c1), "text_color": hexs(t.text), "border_color": hexs(t.line), "border_radius": 14}))
-    snake = f"https://raw.githubusercontent.com/{user}/{user}/output/snake-{t.name}.svg"
 
     cards = []
     for proj in p["projects"]:
@@ -110,12 +102,14 @@ to shipping them behind clean React interfaces on containerised AWS infrastructu
 
 {feed}
 
-{image(snake, "Snake eating my contribution graph")}
+{asset("snake.svg", "Snake eating my contribution graph")}
 
 {asset("titles/insights.svg", "07 · GitHub Analytics")}
 
-{image(stats, "GitHub stats", "49%")}
-{image(langs, "Top languages", "49%")}
+{asset("stats.svg", "GitHub totals", "49%")}
+{asset("languages.svg", "Most used languages", "49%")}
+
+{asset("velocity.svg", "Contributions per week over the last year")}
 
 <a href="https://github.com/{user}/TensorTonic-Solutions"><img src="https://www.tensortonic.com/api/badge/{user}.svg" width="60%" alt="TensorTonic verified ML solutions" /></a>
 

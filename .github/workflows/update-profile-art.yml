@@ -74,6 +74,21 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/fetch_activity.py
 
+      - name: Fetch account totals and languages
+        if: steps.check.outputs.fresh != 'true'
+        env:
+          GITHUB_USERNAME: ${{ github.repository_owner }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/fetch_analytics.py
+
+      - name: Generate the contribution snake (build.py frames and colours it)
+        if: steps.check.outputs.fresh != 'true'
+        continue-on-error: true # keep yesterday's snake if this fails
+        uses: Platane/snk@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: data/snake.svg
+
       - name: Render SVGs and README
         if: steps.check.outputs.fresh != 'true'
         run: python scripts/build.py
@@ -83,6 +98,6 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "chore: refresh profile art [skip ci]"
-          file_pattern: "README.md data/*.json assets/"
+          file_pattern: "README.md data/*.json data/snake.svg assets/"
           # Credit the bot, not me, so daily refreshes don't inflate my contribution graph.
           commit_author: "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"

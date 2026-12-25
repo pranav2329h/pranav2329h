@@ -1,0 +1,21 @@
+{
+  "commits": 486,
+  "pull_requests": 5,
+  "languages": {
+    "Python": 14992682,
+    "JavaScript": 2111462,
+    "CSS": 707527,
+    "HTML": 294093,
+    "TypeScript": 225324,
+    "C": 85176,
+    "PowerShell": 25697,
+    "Java": 19825,
+    "PHP": 12344,
+    "HCL": 11018,
+    "Hack": 6980,
+    "Shell": 5099,
+    "Dockerfile": 2123,
+    "Batchfile": 1364,
+    "Procfile": 25
+  }
+}
