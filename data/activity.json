@@ -1,6 +1,12 @@
 [
   {
     "repo": "pranav2329h",
+    "sha": "66cdf3f",
+    "message": "feat: add profile assets, build scripts, and contribution snake workflow",
+    "date": "2026-12-25"
+  },
+  {
+    "repo": "pranav2329h",
     "sha": "acd438e",
     "message": "feat: add automated profile art workflow and update info card asset",
     "date": "2026-12-24"
@@ -75,12 +81,6 @@
     "repo": "Krushisetu-web",
     "sha": "82f6b2e",
     "message": "feat: add crop listings, smart boost algorithm, analytics, and frontend pages",
-    "date": "2026-12-16"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "5b8f4dc",
-    "message": "feat: add backend accounts module and frontend authentication pages",
     "date": "2026-12-16"
   }
 ]
