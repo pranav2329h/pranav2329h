@@ -1,50 +1,52 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="330" viewBox="0 0 600 330" role="img" aria-label="Credisure — Explainable loan approval"><title>Credisure — Explainable loan approval</title>
 <defs>
-<linearGradient id="neon" x1="0" y1="0" x2="1" y2="0" spreadMethod="repeat"><stop offset="0" stop-color="#22D3EE"/><stop offset="0.33" stop-color="#A78BFA"/><stop offset="0.66" stop-color="#F472B6"/><stop offset="1" stop-color="#22D3EE"/><animateTransform attributeName="gradientTransform" type="translate" values="0 0;1 0" dur="5s" repeatCount="indefinite"/></linearGradient>
-<radialGradient id="glow" cx="1" cy="0" r="1"><stop offset="0" stop-color="#A78BFA" stop-opacity="0.18"/><stop offset="1" stop-color="#A78BFA" stop-opacity="0"/></radialGradient>
-<pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="#30363D"/></pattern>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="0" spreadMethod="repeat"><stop offset="0" stop-color="#E6C477"/><stop offset="0.25" stop-color="#A98545"/><stop offset="0.5" stop-color="#FFF4D2"/><stop offset="0.75" stop-color="#C79F55"/><stop offset="1" stop-color="#E6C477"/><animateTransform attributeName="gradientTransform" type="translate" values="0 0;1 0" dur="5s" repeatCount="indefinite"/></linearGradient>
+<radialGradient id="glow" cx="1" cy="0" r="1"><stop offset="0" stop-color="#D8CFBA" stop-opacity="0.13"/><stop offset="1" stop-color="#D8CFBA" stop-opacity="0"/></radialGradient>
+<radialGradient id="lx-bg" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#17130B"/><stop offset=".6" stop-color="#060504"/><stop offset="1" stop-color="#000000"/></radialGradient><linearGradient id="lx-sheen"><stop offset="0" stop-color="#FFF4D2" stop-opacity="0"/><stop offset=".5" stop-color="#FFF4D2" stop-opacity=".13"/><stop offset="1" stop-color="#FFF4D2" stop-opacity="0"/></linearGradient><clipPath id="lx-card"><rect width="600" height="330" rx="16"/></clipPath>
 </defs>
 <style>
-.kind{font:700 12px 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace;letter-spacing:2px;fill:#22D3EE}
-.meta{font:600 13px 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace;fill:#8B949E}
-.title{font:800 32px -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;fill:#E6EDF3}
-.tag{font:600 15px 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace;fill:#A78BFA}
-.desc{font:400 17px -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;fill:#E6EDF3;fill-opacity:.82}
-.chip{font:600 13px 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace;fill:#E6EDF3}
+@keyframes lx-dust{0%{opacity:0;transform:none}25%{opacity:.8}100%{opacity:0;transform:translate(18px,-148px)}}.lx-dust{animation:lx-dust 9s linear infinite}@keyframes lx-sheen{0%,45%{transform:translateX(0)}100%{transform:translateX(1300px)}}.lx-sheen{animation:lx-sheen 9s cubic-bezier(.45,0,.55,1) infinite}@keyframes lx-turn{to{transform:rotate(360deg)}}.lx-turn{animation:lx-turn 90s linear infinite}@keyframes lx-glint{0%,70%,100%{opacity:0;transform:scale(0) rotate(0)}85%{opacity:1;transform:scale(1) rotate(45deg)}}.lx-glint{opacity:0;transform-box:fill-box;transform-origin:center;animation:lx-glint 5s ease-in-out infinite}@keyframes lx-grow{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:none}}.lx-grow{animation:lx-grow 1.6s cubic-bezier(.2,.8,.2,1) .2s both}@keyframes lx-beat{0%,100%{transform:none}50%{transform:scale(1.35) rotate(90deg)}}.lx-beat{transform-box:fill-box;transform-origin:center;animation:lx-beat 4s ease-in-out infinite}@keyframes lx-trail{to{stroke-dashoffset:-1000}}.lx-trail{animation:lx-trail 7s linear infinite}@media(prefers-reduced-motion:reduce){.lx-dust,.lx-sheen,.lx-turn,.lx-glint,.lx-beat,.lx-trail{animation:none}}
+.kind{font:700 12px 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace;letter-spacing:2px;fill:#E6C477}
+.meta{font:600 13px 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace;fill:#9A917D}
+.title{font:700 35px Didot, 'Bodoni 72', 'Bodoni MT', 'Playfair Display', Georgia, 'Times New Roman', serif;fill:#F6F1E4}
+.tag{font:italic 400 19px Didot, 'Bodoni 72', 'Bodoni MT', 'Playfair Display', Georgia, 'Times New Roman', serif;fill:#E6C477}
+.desc{font:400 17px -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;fill:#F6F1E4;fill-opacity:.82}
+.chip{font:600 13px 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace;fill:#F6F1E4}
 .cta{font:800 13px 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace;letter-spacing:1px}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.r{animation:rise .7s ease-out both}
-@keyframes trail{to{stroke-dashoffset:-1000}}.trail{animation:trail 5s linear infinite}
 @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}.go{animation:nudge 1.4s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}.pulse{animation:pulse 1.6s ease-in-out infinite}
 </style>
-<rect x="1" y="1" width="598" height="328" rx="16" fill="#0D1117"/>
-<rect x="1" y="1" width="598" height="328" rx="16" fill="url(#dots)" opacity=".55"/>
-<rect x="1" y="1" width="598" height="328" rx="16" fill="url(#glow)"/>
-<rect x="1" y="1" width="598" height="328" rx="16" fill="none" stroke="#30363D" stroke-width="1.5"/>
-<rect class="trail" x="1" y="1" width="598" height="328" rx="16" fill="none" stroke="url(#neon)" stroke-width="2.5" pathLength="1000" stroke-dasharray="140 860" stroke-linecap="round"/>
-<rect x="32" y="34" width="4" height="16" rx="2" fill="url(#neon)"/>
+<rect width="600" height="330" rx="16" fill="#000000"/><rect width="600" height="330" rx="16" fill="url(#lx-bg)"/><g clip-path="url(#lx-card)" fill="#E6C477"><circle class="lx-dust" cx="39" cy="257" r="1.3" style="animation-duration:9.3s;animation-delay:-4.3s"/><circle class="lx-dust" cx="362" cy="127" r="0.8" style="animation-duration:11.9s;animation-delay:-5.2s"/><circle class="lx-dust" cx="95" cy="239" r="1.7" style="animation-duration:7.1s;animation-delay:-3.6s"/><circle class="lx-dust" cx="97" cy="133" r="1.3" style="animation-duration:12.2s;animation-delay:-3.0s"/><circle class="lx-dust" cx="158" cy="126" r="1.3" style="animation-duration:10.5s;animation-delay:-10.4s"/><circle class="lx-dust" cx="48" cy="178" r="1.8" style="animation-duration:8.0s;animation-delay:-8.5s"/><circle class="lx-dust" cx="274" cy="327" r="1.9" style="animation-duration:6.5s;animation-delay:-6.0s"/><circle class="lx-dust" cx="536" cy="152" r="1.5" style="animation-duration:6.5s;animation-delay:-7.8s"/><circle class="lx-dust" cx="272" cy="142" r="2.0" style="animation-duration:11.4s;animation-delay:-10.9s"/><circle class="lx-dust" cx="202" cy="124" r="0.9" style="animation-duration:13.0s;animation-delay:-10.8s"/></g>
+<g clip-path="url(#lx-card)">
+<rect width="600" height="330" fill="url(#glow)"/>
+<g class="lx-turn" style="transform-origin:570px 40px;animation-duration:70s" fill="none" stroke="#E6C477" stroke-width=".7" opacity="0.34"><ellipse cx="570" cy="40" rx="170" ry="64.6" transform="rotate(0 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="64.6" transform="rotate(10.5882 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="64.6" transform="rotate(21.1765 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="64.6" transform="rotate(31.7647 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="64.6" transform="rotate(42.3529 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="64.6" transform="rotate(52.9412 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="64.6" transform="rotate(63.5294 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="64.6" transform="rotate(74.1176 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="64.6" transform="rotate(84.7059 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="64.6" transform="rotate(95.2941 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="64.6" transform="rotate(105.882 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="64.6" transform="rotate(116.471 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="64.6" transform="rotate(127.059 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="64.6" transform="rotate(137.647 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="64.6" transform="rotate(148.235 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="64.6" transform="rotate(158.824 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="64.6" transform="rotate(169.412 570 40)"/></g>
+</g>
+<path class="lx-glint" d="M526 71L527.17 82.83L539 84L527.17 85.17L526 97L524.83 85.17L513 84L524.83 82.83Z" fill="#FFF8E1" style="animation-delay:1s;animation-duration:6s"/>
+<rect x="32" y="34" width="4" height="16" rx="2" fill="url(#foil)"/>
 <g class="r"><text class="kind" x="46" y="47">MACHINE LEARNING · XAI</text>
 </g>
 <g class="r" style="animation-delay:.12s"><text class="title" x="32" y="96">Credisure</text>
-<text class="tag" x="32" y="124"><tspan style="fill:#22D3EE">//</tspan> Explainable loan approval</text></g>
+<text class="tag" x="32" y="124">Explainable loan approval</text></g>
 <g class="r" style="animation-delay:.24s">
 <text class="desc" x="32" y="162">Scikit-learn risk engine that explains every decision</text>
 <text class="desc" x="32" y="187">with SHAP, wrapped in an animated React dashboard with</text>
 <text class="desc" x="32" y="212">Firebase auth.</text>
 </g>
 <g class="r" style="animation-delay:.36s">
-<rect x="32" y="240" width="75" height="28" rx="8" fill="#161B22" stroke="#30363D"/>
+<rect x="32" y="240" width="75" height="28" rx="8" fill="#0C0B08" stroke="#2E281B"/>
 <text class="chip" x="69" y="259" text-anchor="middle">Python</text>
-<rect x="114.6" y="240" width="123" height="28" rx="8" fill="#161B22" stroke="#30363D"/>
+<rect x="114.6" y="240" width="123" height="28" rx="8" fill="#0C0B08" stroke="#2E281B"/>
 <text class="chip" x="176" y="259" text-anchor="middle">Scikit-learn</text>
-<rect x="245.79999999999998" y="240" width="58" height="28" rx="8" fill="#161B22" stroke="#30363D"/>
+<rect x="245.79999999999998" y="240" width="58" height="28" rx="8" fill="#0C0B08" stroke="#2E281B"/>
 <text class="chip" x="275" y="259" text-anchor="middle">SHAP</text>
-<rect x="312.2" y="240" width="66" height="28" rx="8" fill="#161B22" stroke="#30363D"/>
+<rect x="312.2" y="240" width="66" height="28" rx="8" fill="#0C0B08" stroke="#2E281B"/>
 <text class="chip" x="345" y="259" text-anchor="middle">React</text>
-<rect x="386.7" y="240" width="91" height="28" rx="8" fill="#161B22" stroke="#30363D"/>
+<rect x="386.7" y="240" width="91" height="28" rx="8" fill="#0C0B08" stroke="#2E281B"/>
 <text class="chip" x="432" y="259" text-anchor="middle">Firebase</text>
 </g>
-<line x1="32" y1="288" x2="568" y2="288" stroke="#30363D"/>
+<line x1="32" y1="288" x2="568" y2="288" stroke="#2E281B"/>
 <text class="meta" x="32" y="313"><tspan style="fill:#F1E05A">●</tspan> JavaScript  ·  updated Mar 2026</text>
-<g class="go"><text class="cta" x="568" y="313" text-anchor="end" fill="url(#neon)">VIEW REPO →</text></g>
+<g class="go"><text class="cta" x="568" y="313" text-anchor="end" fill="url(#foil)">VIEW REPO →</text></g>
+<g clip-path="url(#lx-card)"><g class="lx-sheen"><rect x="-300" width="240" height="330" transform="skewX(-20)" fill="url(#lx-sheen)"/></g></g><rect x=".75" y=".75" width="598.5" height="328.5" rx="16" fill="none" stroke="#E6C477" stroke-opacity=".3" stroke-width="1.5"/><rect class="lx-trail" x="1.5" y="1.5" width="597" height="327" rx="16" fill="none" stroke="url(#foil)" stroke-width="2.5" pathLength="1000" stroke-dasharray="110 890" stroke-linecap="round" style="animation-delay:0s"/><rect class="lx-trail" x="1.5" y="1.5" width="597" height="327" rx="16" fill="none" stroke="url(#foil)" stroke-width="2.5" pathLength="1000" stroke-dasharray="110 890" stroke-linecap="round" style="animation-delay:-3.5s"/>
 </svg>

@@ -6,8 +6,8 @@ Live stars / language / last-updated come from data/repos.json (fetch_repos.py).
 import textwrap
 from datetime import datetime
 
-from theme import (LANG_COLORS, MONO, SANS, THEMES, esc, load_json, load_profile, neon_gradient,
-                   svg_open, write_svg)
+from theme import (LANG_COLORS, MONO, SANS, SERIF, THEMES, esc, foil_gradient, glint, guilloche, load_json,
+                   load_profile, luxe, svg_open, write_svg)
 
 W, H = 600, 330
 PAD = 32
@@ -22,34 +22,36 @@ def card(t, project, meta):
     status = project.get("status") or ("" if repo else "COMING SOON")
     lines = textwrap.wrap(project["description"], 56)[:3]
 
+    seed = sum(map(ord, project["slug"]))
+    lx = luxe(t, W, H, dust=10, seed=seed, trail=True, sheen=7 + seed % 4)
     out = [
         svg_open(W, H, f"{project['title']} — {project['tagline']}"),
         "<defs>",
-        neon_gradient(t, "neon", dur="5s"),
+        foil_gradient(t, "foil", dur="5s"),
         f'<radialGradient id="glow" cx="1" cy="0" r="1"><stop offset="0" stop-color="{t.c2}" stop-opacity="{t.glow * .6:.2f}"/>'
         f'<stop offset="1" stop-color="{t.c2}" stop-opacity="0"/></radialGradient>',
-        f'<pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="{t.line}"/></pattern>',
+        lx.defs,
         "</defs>",
         "<style>",
+        lx.css,
         f".kind{{font:700 12px {MONO};letter-spacing:2px;fill:{t.c1}}}",
         f".meta{{font:600 13px {MONO};fill:{t.muted}}}",
-        f".title{{font:800 32px {SANS};fill:{t.text}}}",
-        f".tag{{font:600 15px {MONO};fill:{t.c2}}}",
+        f".title{{font:700 35px {SERIF};fill:{t.text}}}",
+        f".tag{{font:italic 400 19px {SERIF};fill:{t.c1}}}",
         f".desc{{font:400 17px {SANS};fill:{t.text};fill-opacity:.82}}",
         f".chip{{font:600 13px {MONO};fill:{t.text}}}",
         f".cta{{font:800 13px {MONO};letter-spacing:1px}}",
         "@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.r{animation:rise .7s ease-out both}",
-        "@keyframes trail{to{stroke-dashoffset:-1000}}.trail{animation:trail 5s linear infinite}",
         "@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}.go{animation:nudge 1.4s ease-in-out infinite}",
         "@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}.pulse{animation:pulse 1.6s ease-in-out infinite}",
         "</style>",
-        f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="{t.bg}"/>',
-        f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="url(#dots)" opacity=".55"/>',
-        f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="url(#glow)"/>',
-        f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="none" stroke="{t.line}" stroke-width="1.5"/>',
-        f'<rect class="trail" x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="none" stroke="url(#neon)" '
-        f'stroke-width="2.5" pathLength="1000" stroke-dasharray="140 860" stroke-linecap="round"/>',
-        f'<rect x="{PAD}" y="34" width="4" height="16" rx="2" fill="url(#neon)"/>',
+        lx.back,
+        '<g clip-path="url(#lx-card)">',
+        f'<rect width="{W}" height="{H}" fill="url(#glow)"/>',
+        guilloche(t, W - 30, 40, 170, n=14 + seed % 9, squash=0.3 + seed % 5 * 0.08, dur=70, opacity=0.34),
+        "</g>",
+        glint(W - 74, 84, 13, seed % 5, 6),
+        f'<rect x="{PAD}" y="34" width="4" height="16" rx="2" fill="url(#foil)"/>',
         f'<g class="r"><text class="kind" x="{PAD + 14}" y="47">{esc(project["kind"])}</text>',
     ]
 
@@ -65,7 +67,7 @@ def card(t, project, meta):
     out.append("</g>")
 
     out.append(f'<g class="r" style="animation-delay:.12s"><text class="title" x="{PAD}" y="96">{esc(project["title"])}</text>')
-    out.append(f'<text class="tag" x="{PAD}" y="124"><tspan style="fill:{t.c1}">//</tspan> {esc(project["tagline"])}</text></g>')
+    out.append(f'<text class="tag" x="{PAD}" y="124">{esc(project["tagline"])}</text></g>')
     out.append('<g class="r" style="animation-delay:.24s">')
     for i, line in enumerate(lines):
         out.append(f'<text class="desc" x="{PAD}" y="{162 + i * 25}">{esc(line)}</text>')
@@ -94,10 +96,10 @@ def card(t, project, meta):
         joined = "  ·  ".join(bits)
         out.append(f'<text class="meta" x="{PAD}" y="313">{joined}</text>')
     if repo:
-        out.append(f'<g class="go"><text class="cta" x="{W - PAD}" y="313" text-anchor="end" fill="url(#neon)">VIEW REPO →</text></g>')
+        out.append(f'<g class="go"><text class="cta" x="{W - PAD}" y="313" text-anchor="end" fill="url(#foil)">VIEW REPO →</text></g>')
     else:
         out.append(f'<text class="cta" x="{W - PAD}" y="313" text-anchor="end" style="fill:{t.muted}">COMING SOON</text>')
-    out.append("</svg>")
+    out += [lx.front, "</svg>"]
     return out
 
 

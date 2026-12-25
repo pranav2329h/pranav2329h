@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate the identity card: animated hologram portrait + neofetch facts.
 
-Portrait loop (CYCLE seconds), in front of slowly rotating neon rings:
-  1. neon halftone dots ripple outwards from the face
+Portrait loop (CYCLE seconds), in front of slowly rotating gold rings:
+  1. gold halftone dots ripple outwards from the face
   2. a light beam sweeps upwards, turning the dots into the real photo
   3. a target reticle locks on to the face while the photo slowly zooms
   4. the photo splits into vertical strips that slide away, then it loops
@@ -16,7 +16,7 @@ import io
 import math
 
 from contrib_stats import compute_stats
-from theme import (AVATAR, MONO, SANS, THEMES, esc, load_json, load_profile, neon_gradient,
+from theme import (AVATAR, MONO, SERIF, THEMES, esc, foil_gradient, glint, guilloche, load_json, load_profile, luxe,
                    svg_open, window_chrome, write_svg)
 
 W, H = 1200, 540
@@ -95,10 +95,9 @@ def halftone(t, avatar):
             if alpha.getpixel((c, r)) < 110:
                 continue
             v = tone.getpixel((c, r)) / 255
-            size = v if t.name == "dark" else 1 - v  # light on dark, ink on light
             cx, cy = PX + (c + .5) * DOT, PY + top + (r + .5) * DOT
             ring = min(RINGS - 1, int(math.hypot(cx - FX, cy - FY) / far * RINGS))
-            rings[ring].append(f'<circle cx="{cx:g}" cy="{cy:g}" r="{0.9 + 3.3 * size:.1f}"/>')
+            rings[ring].append(f'<circle cx="{cx:g}" cy="{cy:g}" r="{0.9 + 3.3 * v:.1f}"/>')
     return "".join(f'<g class="ring" style="animation-delay:{i * .09:.2f}s">{"".join(dots)}</g>'
                    for i, dots in enumerate(rings))
 
@@ -115,7 +114,7 @@ def beam_clip(cid, start, end):
 def halo():
     rings = [(118, 2, "150 90 20 111", "26s", ""), (140, 1.5, "4 10", "40s", " rev"), (166, 2.5, "210 311", "18s", "")]
     return "".join(
-        f'<circle class="halo{rev}" cx="{FX:g}" cy="{FY:g}" r="{r}" fill="none" stroke="url(#neon)" stroke-width="{sw}" '
+        f'<circle class="halo{rev}" cx="{FX:g}" cy="{FY:g}" r="{r}" fill="none" stroke="url(#foil)" stroke-width="{sw}" '
         f'stroke-dasharray="{dash}" opacity=".7" style="animation-duration:{dur}"/>' for r, sw, dash, dur, rev in rings)
 
 
@@ -130,7 +129,7 @@ def photo_panel(t, avatar, handle):
     x, y, w, h = PX, PY, PW, PH
     out = [
         f'<clipPath id="frame"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="18"/></clipPath>',
-        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="18" fill="{t.panel}"/>',
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="18" fill="{t.bg}"/>',
         '<g clip-path="url(#frame)">',
     ]
     if avatar:
@@ -153,10 +152,10 @@ def photo_panel(t, avatar, handle):
         ]
     else:
         out += [
-            f'<circle class="spin" cx="{x + w / 2}" cy="{y + h / 2 - 20}" r="104" fill="none" stroke="url(#neon)" '
+            f'<circle class="spin" cx="{x + w / 2}" cy="{y + h / 2 - 20}" r="104" fill="none" stroke="url(#foil)" '
             f'stroke-width="3" stroke-dasharray="120 533" stroke-linecap="round"/>',
             f'<circle cx="{x + w / 2}" cy="{y + h / 2 - 20}" r="90" fill="none" stroke="{t.line}"/>',
-            f'<text class="mono" x="{x + w / 2}" y="{y + h / 2 + 8}" text-anchor="middle" fill="url(#neon)">PH</text>',
+            f'<text class="mono" x="{x + w / 2}" y="{y + h / 2 + 8}" text-anchor="middle" fill="url(#foil)">PH</text>',
         ]
     out += [
         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#crt)"/>',
@@ -175,7 +174,7 @@ def photo_panel(t, avatar, handle):
         f'<text class="tag" x="{x + 16}" y="{y + h - 20}">{esc(handle.upper())} '
         f'<tspan style="fill:{t.ok}">// VERIFIED ✔</tspan></text>',
         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="18" fill="none" stroke="{t.line}" stroke-width="1.5"/>',
-        f'<rect class="trail" x="{x}" y="{y}" width="{w}" height="{h}" rx="18" fill="none" stroke="url(#neon)" '
+        f'<rect class="trail" x="{x}" y="{y}" width="{w}" height="{h}" rx="18" fill="none" stroke="url(#foil)" '
         f'stroke-width="3" pathLength="1000" stroke-dasharray="180 820" stroke-linecap="round"/>',
     ]
     s = 22
@@ -211,15 +210,17 @@ def render(t, profile, stats, avatar):
         rows.append(("STREAK", f"{stats['current']} days current  ·  {stats['longest']} days best"))
     rows.append(("UPTIME", f"Shipping on GitHub since {profile['since']}"))
 
+    lx = luxe(t, W, H, dust=20, seed=9, trail=True, sheen=10)
     out = [
         svg_open(W, H, f"{profile['name']} identity card with animated hologram portrait"),
         "<defs>",
-        neon_gradient(t, "neon", dur="5s"),
+        foil_gradient(t, "foil", dur="5s"),
+        lx.defs,
         f'<pattern id="crt" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#000" opacity=".12"/></pattern>',
         f'<linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{t.c1}"/>'
         f'<stop offset=".06" stop-color="{t.c1}" stop-opacity=".45"/><stop offset="1" stop-color="{t.c1}" stop-opacity="0"/></linearGradient>',
-        f'<radialGradient id="glow" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="{t.c1}" stop-opacity=".5"/>'
-        f'<stop offset=".55" stop-color="{t.c2}" stop-opacity=".32"/><stop offset="1" stop-color="{t.c2}" stop-opacity=".1"/></radialGradient>',
+        f'<radialGradient id="glow" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="{t.c1}" stop-opacity=".34"/>'
+        f'<stop offset=".6" stop-color="{t.heat[2]}" stop-opacity=".2"/><stop offset="1" stop-color="{t.bg}" stop-opacity=".4"/></radialGradient>',
         f'<linearGradient id="dots" gradientUnits="userSpaceOnUse" x1="{PX}" y1="{PY}" x2="{PX + PW}" y2="{PY + PH}">'
         f'<stop offset="0" stop-color="{t.c1}"/><stop offset=".55" stop-color="{t.c2}"/><stop offset="1" stop-color="{t.c3}"/></linearGradient>',
         f'<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{t.bg}" stop-opacity="0"/>'
@@ -228,12 +229,13 @@ def render(t, profile, stats, avatar):
         f'<stop offset="1" stop-color="{t.bg}" stop-opacity="0"/></linearGradient>',
         "</defs>",
         "<style>",
+        lx.css,
         f".k{{font:700 15px {MONO};fill:{t.c1}}}",
         f".v{{font:500 15px {MONO};fill:{t.text}}}",
-        f".h{{font:800 24px {MONO};fill:{t.text}}}",
+        f".h{{font:700 29px {SERIF};letter-spacing:.5px;fill:{t.text}}}",
         f".hud{{font:700 11px {MONO};fill:{t.text};letter-spacing:1.5px}}",
         f".tag{{font:700 12px {MONO};fill:{t.text};letter-spacing:1.5px}}",
-        f".mono{{font:800 92px {SANS}}}",
+        f".mono{{font:700 92px {SERIF}}}",
         PHASE_CSS,
         "@keyframes trail{to{stroke-dashoffset:-1000}}.trail{animation:trail 6s linear infinite}",
         "@keyframes spin{to{transform:rotate(360deg)}}",
@@ -242,11 +244,13 @@ def render(t, profile, stats, avatar):
         "@keyframes in{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}.row{animation:in .5s ease-out both}",
         "@keyframes blink{50%{opacity:0}}.cur{animation:blink 1s steps(1) infinite}",
         "</style>",
-        f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="{t.bg}" stroke="{t.line}" stroke-width="1.5"/>',
+        lx.back,
+        f'<g clip-path="url(#lx-card)">{guilloche(t, W - 60, H - 40, 330, n=26, squash=.42, dur=130, opacity=.24)}</g>',
         window_chrome(t, W, f"{profile['handle']}@github: ~ — neofetch"),
         *photo_panel(t, avatar, profile["handle"]),
-        f'<text class="h" x="{ROW_X}" y="104">{esc(profile["handle"])}<tspan style="fill:{t.c2}">@</tspan>github</text>',
-        f'<rect x="{ROW_X}" y="118" width="300" height="3" rx="1.5" fill="url(#neon)"/>',
+        f'<text class="h" x="{ROW_X}" y="104">{esc(profile["name"])}</text>',
+        glint(ROW_X + 246, 80, 13, 2),
+        f'<rect x="{ROW_X}" y="118" width="300" height="3" rx="1.5" fill="url(#foil)"/>',
     ]
     for i, (key, value) in enumerate(rows):
         y = ROW_Y0 + i * ROW_STEP + 8
@@ -256,11 +260,11 @@ def render(t, profile, stats, avatar):
             f'<text class="v" x="{VAL_X}" y="{y}">{esc(value)}</text></g>'
         )
     y = ROW_Y0 + len(rows) * ROW_STEP + 4
-    swatches = t.heat[1:] + [t.c1, t.c2, t.c3, t.ok]
+    swatches = t.heat[1:] + [t.c2, t.c3]
     for i, color in enumerate(swatches):
         out.append(f'<rect x="{ROW_X + i * 36}" y="{y}" width="30" height="16" rx="4" fill="{color}"/>')
     out.append(f'<rect class="cur" x="{ROW_X + len(swatches) * 36 + 6}" y="{y - 2}" width="10" height="20" fill="{t.c1}"/>')
-    out.append("</svg>")
+    out += [lx.front, "</svg>"]
     return out
 
 

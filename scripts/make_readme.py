@@ -1,42 +1,28 @@
 #!/usr/bin/env python3
 """Generate README.md from data/profile.json.
 
-Every image is a <picture> with dark + light sources, so GitHub shows the
-variant that matches the viewer's theme.
+Every image uses the single black-and-gold theme from theme.py.
 """
 from urllib.parse import quote, urlencode
 
-from theme import ROOT, THEMES, load_profile
-
-DARK, LIGHT = THEMES
+from theme import ROOT, THEME as t, load_profile
 
 
 def hexs(color: str) -> str:
     return color.lstrip("#")
 
 
-def picture(dark_src, light_src, alt, width="100%"):
-    return (
-        "<picture>"
-        f'<source media="(prefers-color-scheme: dark)" srcset="{dark_src}" />'
-        f'<source media="(prefers-color-scheme: light)" srcset="{light_src}" />'
-        f'<img src="{dark_src}"{f" width={chr(34)}{width}{chr(34)}" if width else ""} alt="{alt}" />'
-        "</picture>"
-    )
+def image(src, alt, width="100%"):
+    return f'<img src="{src}"{f" width={chr(34)}{width}{chr(34)}" if width else ""} alt="{alt}" />'
 
 
 def asset(name, alt, width="100%"):
-    return picture(f"./assets/dark/{name}", f"./assets/light/{name}", alt, width)
-
-
-def themed_url(build, alt, width="100%"):
-    """Third-party image whose colours come from each theme."""
-    return picture(build(DARK), build(LIGHT), alt, width)
+    return image(f"./assets/{t.name}/{name}", alt, width)
 
 
 def badge(label, message, logo, url):
-    q = urlencode({"style": "for-the-badge", "logo": logo, "logoColor": "white", "labelColor": "0D1117"})
-    src = f"https://img.shields.io/badge/{quote(label)}-{quote(message)}-{hexs(DARK.c1)}?{q}"
+    q = urlencode({"style": "for-the-badge", "logo": logo, "logoColor": hexs(t.c1), "labelColor": hexs(t.bg)})
+    src = f"https://img.shields.io/badge/{quote(label)}-{quote(message)}-{hexs(t.c1)}?{q}"
     return f'<a href="{url}"><img src="{src}" alt="{label}" /></a>'
 
 
@@ -45,30 +31,18 @@ def main():
     user, links = p["handle"], p["links"]
     portfolio, linkedin, email = links["portfolio"], links["linkedin"], links["email"]
 
-    typing = lambda t: ("https://readme-typing-svg.demolab.com?" + urlencode({
+    typing = ("https://readme-typing-svg.demolab.com?" + urlencode({
         "font": "JetBrains Mono", "weight": 600, "size": 20, "duration": 2600, "pause": 900,
-        "color": hexs(t.c1), "center": "true", "vCenter": "true", "width": 720,
+        "color": hexs(t.c1), "background": hexs(t.bg), "center": "true", "vCenter": "true", "width": 720,
         "lines": ";".join(p["typing"])}))
-    stats = lambda t: ("https://github-readme-stats.vercel.app/api?" + urlencode({
+    stats = ("https://github-readme-stats.vercel.app/api?" + urlencode({
         "username": user, "show_icons": "true", "hide_rank": "true", "include_all_commits": "true",
         "bg_color": hexs(t.bg), "title_color": hexs(t.c1), "icon_color": hexs(t.c2),
         "text_color": hexs(t.text), "border_color": hexs(t.line), "border_radius": 14}))
-    langs = lambda t: ("https://github-readme-stats.vercel.app/api/top-langs/?" + urlencode({
+    langs = ("https://github-readme-stats.vercel.app/api/top-langs/?" + urlencode({
         "username": user, "layout": "compact", "langs_count": 8, "bg_color": hexs(t.bg),
         "title_color": hexs(t.c1), "text_color": hexs(t.text), "border_color": hexs(t.line), "border_radius": 14}))
-    graph = lambda t: ("https://github-readme-activity-graph.vercel.app/graph?" + urlencode({
-        "username": user, "bg_color": hexs(t.bg), "color": hexs(t.text), "title_color": hexs(t.c1),
-        "line": hexs(t.c2), "point": hexs(t.c1), "area": "true", "area_color": hexs(t.c1),
-        "hide_border": "true", "radius": 14, "custom_title": "Commit Velocity"}))
-    snake = lambda t: f"https://raw.githubusercontent.com/{user}/{user}/output/snake-{t.name}.svg"
-
-    skills_rows = "\n".join(
-        f'<tr><td align="right"><b>{label}</b></td><td>'
-        + picture(f"https://skillicons.dev/icons?i={ids}&theme=dark", f"https://skillicons.dev/icons?i={ids}&theme=light",
-                  ids.replace(",", ", "), None)
-        + "</td></tr>"
-        for label, ids in p["skills"]
-    )
+    snake = f"https://raw.githubusercontent.com/{user}/{user}/output/snake-{t.name}.svg"
 
     cards = []
     for proj in p["projects"]:
@@ -81,7 +55,7 @@ def main():
         badge("Email", "Say hello", "gmail", f"mailto:{email}"),
     ])
     feed = (asset("feed.svg", "Live feed of my latest commits, scrolling") if (ROOT / "assets/dark/feed.svg").exists() else "")
-    views = (f'<img src="https://komarev.com/ghpvc/?username={user}&label=Profile+Views&color={hexs(DARK.c1)}'
+    views = (f'<img src="https://komarev.com/ghpvc/?username={user}&label=Profile+Views&color={hexs(t.c1)}'
              f'&style=for-the-badge" alt="Profile views" />')
 
     readme = f"""<!--
@@ -94,7 +68,7 @@ def main():
 
 {asset("header.svg", f"{p['name']} — {p['headline']}")}
 
-<a href="{portfolio}">{themed_url(typing, "Typing animation", None)}</a>
+<a href="{portfolio}">{image(typing, "Typing animation", None)}</a>
 
 <p>
 {contact}
@@ -105,18 +79,12 @@ def main():
 
 {asset("titles/about.svg", "01 · The Engineer")}
 
-{asset("info-card.svg", "Identity card: a neon hologram of me resolves into my photo, next to quick facts")}
+{asset("info-card.svg", "Identity card: a golden hologram of me resolves into my photo, next to quick facts")}
 
 <p><em>I build intelligent systems end to end, from training explainable ML models<br />
 to shipping them behind clean React interfaces on containerised AWS infrastructure.</em></p>
 
-<table>
-<tr>
-<td align="center" width="33%"><b>🤖 AI &amp; ML</b><br /><sub>Scikit-learn · SHAP · NLP · Deep Learning</sub></td>
-<td align="center" width="33%"><b>⚡ Full Stack</b><br /><sub>React · Flask · Django · Node.js</sub></td>
-<td align="center" width="33%"><b>☁️ Cloud &amp; DevOps</b><br /><sub>AWS · Docker · Jenkins · Terraform</sub></td>
-</tr>
-</table>
+{asset("pillars.svg", "Expertise: AI and machine learning, full stack, cloud and DevOps")}
 
 {asset("titles/terminal.svg", "02 · Live Terminal")}
 
@@ -126,9 +94,7 @@ to shipping them behind clean React interfaces on containerised AWS infrastructu
 
 {asset("orbit.svg", "Animated orbit of the tech stack")}
 
-<table>
-{skills_rows}
-</table>
+{asset("skills.svg", "Skills by category: " + "; ".join(f"{label}: {chr(44).join(items)}" for label, items in p["skills"]))}
 
 {asset("titles/work.svg", "04 · Featured Work")}
 
@@ -144,14 +110,12 @@ to shipping them behind clean React interfaces on containerised AWS infrastructu
 
 {feed}
 
-{themed_url(snake, "Snake eating my contribution graph")}
+{image(snake, "Snake eating my contribution graph")}
 
 {asset("titles/insights.svg", "07 · GitHub Analytics")}
 
-{themed_url(stats, "GitHub stats", "49%")}
-{themed_url(langs, "Top languages", "49%")}
-
-{themed_url(graph, "Contribution activity graph")}
+{image(stats, "GitHub stats", "49%")}
+{image(langs, "Top languages", "49%")}
 
 <a href="https://github.com/{user}/TensorTonic-Solutions"><img src="https://www.tensortonic.com/api/badge/{user}.svg" width="60%" alt="TensorTonic verified ML solutions" /></a>
 
@@ -162,7 +126,7 @@ The fastest way to reach me is <a href="mailto:{email}">{email}</a>.</p>
 
 <p>{contact}</p>
 
-{asset("footer.svg", "Thanks for visiting — system status online")}
+{asset("footer.svg", "Thanks for visiting")}
 
 </div>
 """

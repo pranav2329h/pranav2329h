@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Render data/contributions.json as an animated contribution matrix (dark + light)."""
+"""Render data/contributions.json as an animated contribution matrix in black and gold."""
 from datetime import date, timedelta
 
 from contrib_stats import compute_stats
-from theme import MONO, THEMES, esc, load_json, neon_gradient, svg_open, write_svg
+from theme import MONO, THEMES, esc, foil_gradient, load_json, luxe, svg_open, write_svg
 
 W = 1200
 CELL, GAP = 16, 4
@@ -48,11 +48,13 @@ def render(t, payload, stats):
     left = (W - grid_w) / 2 + 18
     grid_h = 7 * STEP - GAP
     H = GRID_TOP + grid_h + 74
+    lx = luxe(t, W, H, dust=16, seed=12, trail=True)
 
     out = [
         svg_open(W, H, f"{stats['total']} contributions in the last year"),
         "<defs>",
-        neon_gradient(t, "neon", dur="6s"),
+        foil_gradient(t, "foil", dur="6s"),
+        lx.defs,
         f'<linearGradient id="scan" x1="0" x2="1"><stop offset="0" stop-color="{t.c1}" stop-opacity="0"/>'
         f'<stop offset="0.5" stop-color="{t.c1}" stop-opacity="0.28"/>'
         f'<stop offset="1" stop-color="{t.c1}" stop-opacity="0"/></linearGradient>',
@@ -61,9 +63,10 @@ def render(t, payload, stats):
         f'<clipPath id="gridClip"><rect x="{left}" y="{GRID_TOP}" width="{grid_w}" height="{grid_h}"/></clipPath>',
         "</defs>",
         "<style>",
+        lx.css,
         f"text{{font-family:{MONO}}}",
         f".lbl{{font-size:11px;font-weight:700;fill:{t.muted};letter-spacing:2px}}",
-        f".odo{{font:800 42px {MONO}}}",
+        f".odo{{font:700 42px {MONO}}}",
         "@keyframes roll{from{transform:translateY(0)}to{transform:translateY(var(--to))}}",
         ".roll{animation:roll 1.6s cubic-bezier(.15,.85,.25,1) both}",
         f".unit{{font-size:12px;fill:{t.muted}}}",
@@ -75,7 +78,7 @@ def render(t, payload, stats):
         ".scan{animation:sweep 6s cubic-bezier(.45,0,.55,1) 1.5s infinite}",
         "@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}.up{animation:up .8s ease-out both}",
         "</style>",
-        f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="16" fill="{t.bg}" stroke="{t.line}"/>',
+        lx.back,
     ]
 
     blocks = [
@@ -136,7 +139,7 @@ def render(t, payload, stats):
         f'<text class="axis" x="{left + grid_w}" y="{ly}" text-anchor="end">'
         f'<tspan style="fill:{t.ok}">●</tspan> auto-refreshed daily · updated {updated}</text>'
     )
-    out.append("</svg>")
+    out += [lx.front, "</svg>"]
     return out
 
 

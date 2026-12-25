@@ -1,48 +1,50 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="330" viewBox="0 0 600 330" role="img" aria-label="VayuCast — Pollution hotspot prediction"><title>VayuCast — Pollution hotspot prediction</title>
 <defs>
-<linearGradient id="neon" x1="0" y1="0" x2="1" y2="0" spreadMethod="repeat"><stop offset="0" stop-color="#22D3EE"/><stop offset="0.33" stop-color="#A78BFA"/><stop offset="0.66" stop-color="#F472B6"/><stop offset="1" stop-color="#22D3EE"/><animateTransform attributeName="gradientTransform" type="translate" values="0 0;1 0" dur="5s" repeatCount="indefinite"/></linearGradient>
-<radialGradient id="glow" cx="1" cy="0" r="1"><stop offset="0" stop-color="#A78BFA" stop-opacity="0.18"/><stop offset="1" stop-color="#A78BFA" stop-opacity="0"/></radialGradient>
-<pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="#30363D"/></pattern>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="0" spreadMethod="repeat"><stop offset="0" stop-color="#E6C477"/><stop offset="0.25" stop-color="#A98545"/><stop offset="0.5" stop-color="#FFF4D2"/><stop offset="0.75" stop-color="#C79F55"/><stop offset="1" stop-color="#E6C477"/><animateTransform attributeName="gradientTransform" type="translate" values="0 0;1 0" dur="5s" repeatCount="indefinite"/></linearGradient>
+<radialGradient id="glow" cx="1" cy="0" r="1"><stop offset="0" stop-color="#D8CFBA" stop-opacity="0.13"/><stop offset="1" stop-color="#D8CFBA" stop-opacity="0"/></radialGradient>
+<radialGradient id="lx-bg" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#17130B"/><stop offset=".6" stop-color="#060504"/><stop offset="1" stop-color="#000000"/></radialGradient><linearGradient id="lx-sheen"><stop offset="0" stop-color="#FFF4D2" stop-opacity="0"/><stop offset=".5" stop-color="#FFF4D2" stop-opacity=".13"/><stop offset="1" stop-color="#FFF4D2" stop-opacity="0"/></linearGradient><clipPath id="lx-card"><rect width="600" height="330" rx="16"/></clipPath>
 </defs>
 <style>
-.kind{font:700 12px 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace;letter-spacing:2px;fill:#22D3EE}
-.meta{font:600 13px 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace;fill:#8B949E}
-.title{font:800 32px -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;fill:#E6EDF3}
-.tag{font:600 15px 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace;fill:#A78BFA}
-.desc{font:400 17px -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;fill:#E6EDF3;fill-opacity:.82}
-.chip{font:600 13px 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace;fill:#E6EDF3}
+@keyframes lx-dust{0%{opacity:0;transform:none}25%{opacity:.8}100%{opacity:0;transform:translate(18px,-148px)}}.lx-dust{animation:lx-dust 9s linear infinite}@keyframes lx-sheen{0%,45%{transform:translateX(0)}100%{transform:translateX(1300px)}}.lx-sheen{animation:lx-sheen 7s cubic-bezier(.45,0,.55,1) infinite}@keyframes lx-turn{to{transform:rotate(360deg)}}.lx-turn{animation:lx-turn 90s linear infinite}@keyframes lx-glint{0%,70%,100%{opacity:0;transform:scale(0) rotate(0)}85%{opacity:1;transform:scale(1) rotate(45deg)}}.lx-glint{opacity:0;transform-box:fill-box;transform-origin:center;animation:lx-glint 5s ease-in-out infinite}@keyframes lx-grow{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:none}}.lx-grow{animation:lx-grow 1.6s cubic-bezier(.2,.8,.2,1) .2s both}@keyframes lx-beat{0%,100%{transform:none}50%{transform:scale(1.35) rotate(90deg)}}.lx-beat{transform-box:fill-box;transform-origin:center;animation:lx-beat 4s ease-in-out infinite}@keyframes lx-trail{to{stroke-dashoffset:-1000}}.lx-trail{animation:lx-trail 7s linear infinite}@media(prefers-reduced-motion:reduce){.lx-dust,.lx-sheen,.lx-turn,.lx-glint,.lx-beat,.lx-trail{animation:none}}
+.kind{font:700 12px 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace;letter-spacing:2px;fill:#E6C477}
+.meta{font:600 13px 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace;fill:#9A917D}
+.title{font:700 35px Didot, 'Bodoni 72', 'Bodoni MT', 'Playfair Display', Georgia, 'Times New Roman', serif;fill:#F6F1E4}
+.tag{font:italic 400 19px Didot, 'Bodoni 72', 'Bodoni MT', 'Playfair Display', Georgia, 'Times New Roman', serif;fill:#E6C477}
+.desc{font:400 17px -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;fill:#F6F1E4;fill-opacity:.82}
+.chip{font:600 13px 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace;fill:#F6F1E4}
 .cta{font:800 13px 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace;letter-spacing:1px}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.r{animation:rise .7s ease-out both}
-@keyframes trail{to{stroke-dashoffset:-1000}}.trail{animation:trail 5s linear infinite}
 @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}.go{animation:nudge 1.4s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}.pulse{animation:pulse 1.6s ease-in-out infinite}
 </style>
-<rect x="1" y="1" width="598" height="328" rx="16" fill="#0D1117"/>
-<rect x="1" y="1" width="598" height="328" rx="16" fill="url(#dots)" opacity=".55"/>
-<rect x="1" y="1" width="598" height="328" rx="16" fill="url(#glow)"/>
-<rect x="1" y="1" width="598" height="328" rx="16" fill="none" stroke="#30363D" stroke-width="1.5"/>
-<rect class="trail" x="1" y="1" width="598" height="328" rx="16" fill="none" stroke="url(#neon)" stroke-width="2.5" pathLength="1000" stroke-dasharray="140 860" stroke-linecap="round"/>
-<rect x="32" y="34" width="4" height="16" rx="2" fill="url(#neon)"/>
+<rect width="600" height="330" rx="16" fill="#000000"/><rect width="600" height="330" rx="16" fill="url(#lx-bg)"/><g clip-path="url(#lx-card)" fill="#E6C477"><circle class="lx-dust" cx="578" cy="135" r="1.0" style="animation-duration:12.6s;animation-delay:-7.7s"/><circle class="lx-dust" cx="125" cy="324" r="1.9" style="animation-duration:7.9s;animation-delay:-12.6s"/><circle class="lx-dust" cx="65" cy="181" r="1.4" style="animation-duration:12.4s;animation-delay:-10.1s"/><circle class="lx-dust" cx="459" cy="200" r="1.5" style="animation-duration:6.5s;animation-delay:-3.7s"/><circle class="lx-dust" cx="165" cy="154" r="1.2" style="animation-duration:8.7s;animation-delay:-1.9s"/><circle class="lx-dust" cx="549" cy="229" r="1.1" style="animation-duration:6.8s;animation-delay:-4.8s"/><circle class="lx-dust" cx="232" cy="142" r="1.9" style="animation-duration:6.4s;animation-delay:-9.4s"/><circle class="lx-dust" cx="418" cy="180" r="1.4" style="animation-duration:10.5s;animation-delay:-4.7s"/><circle class="lx-dust" cx="259" cy="135" r="0.7" style="animation-duration:6.2s;animation-delay:-6.4s"/><circle class="lx-dust" cx="38" cy="223" r="1.8" style="animation-duration:10.1s;animation-delay:-7.4s"/></g>
+<g clip-path="url(#lx-card)">
+<rect width="600" height="330" fill="url(#glow)"/>
+<g class="lx-turn" style="transform-origin:570px 40px;animation-duration:70s" fill="none" stroke="#E6C477" stroke-width=".7" opacity="0.34"><ellipse cx="570" cy="40" rx="170" ry="51" transform="rotate(0 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="51" transform="rotate(8.57143 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="51" transform="rotate(17.1429 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="51" transform="rotate(25.7143 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="51" transform="rotate(34.2857 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="51" transform="rotate(42.8571 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="51" transform="rotate(51.4286 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="51" transform="rotate(60 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="51" transform="rotate(68.5714 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="51" transform="rotate(77.1429 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="51" transform="rotate(85.7143 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="51" transform="rotate(94.2857 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="51" transform="rotate(102.857 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="51" transform="rotate(111.429 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="51" transform="rotate(120 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="51" transform="rotate(128.571 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="51" transform="rotate(137.143 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="51" transform="rotate(145.714 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="51" transform="rotate(154.286 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="51" transform="rotate(162.857 570 40)"/><ellipse cx="570" cy="40" rx="170" ry="51" transform="rotate(171.429 570 40)"/></g>
+</g>
+<path class="lx-glint" d="M526 71L527.17 82.83L539 84L527.17 85.17L526 97L524.83 85.17L513 84L524.83 82.83Z" fill="#FFF8E1" style="animation-delay:0s;animation-duration:6s"/>
+<rect x="32" y="34" width="4" height="16" rx="2" fill="url(#foil)"/>
 <g class="r"><text class="kind" x="46" y="47">AI · ENVIRONMENT</text>
-<text class="meta" x="568" y="47" text-anchor="end"><tspan class="pulse" style="fill:#F472B6">●</tspan> IN DEVELOPMENT</text>
+<text class="meta" x="568" y="47" text-anchor="end"><tspan class="pulse" style="fill:#D9986A">●</tspan> IN DEVELOPMENT</text>
 </g>
 <g class="r" style="animation-delay:.12s"><text class="title" x="32" y="96">VayuCast</text>
-<text class="tag" x="32" y="124"><tspan style="fill:#22D3EE">//</tspan> Pollution hotspot prediction</text></g>
+<text class="tag" x="32" y="124">Pollution hotspot prediction</text></g>
 <g class="r" style="animation-delay:.24s">
 <text class="desc" x="32" y="162">Predicts AQI hotspots from traffic and wind dynamics,</text>
 <text class="desc" x="32" y="187">then maps human exposure to support cleaner-air</text>
 <text class="desc" x="32" y="212">decisions.</text>
 </g>
 <g class="r" style="animation-delay:.36s">
-<rect x="32" y="240" width="75" height="28" rx="8" fill="#161B22" stroke="#30363D"/>
+<rect x="32" y="240" width="75" height="28" rx="8" fill="#0C0B08" stroke="#2E281B"/>
 <text class="chip" x="69" y="259" text-anchor="middle">Python</text>
-<rect x="114.6" y="240" width="42" height="28" rx="8" fill="#161B22" stroke="#30363D"/>
+<rect x="114.6" y="240" width="42" height="28" rx="8" fill="#0C0B08" stroke="#2E281B"/>
 <text class="chip" x="136" y="259" text-anchor="middle">ML</text>
-<rect x="164.8" y="240" width="107" height="28" rx="8" fill="#161B22" stroke="#30363D"/>
+<rect x="164.8" y="240" width="107" height="28" rx="8" fill="#0C0B08" stroke="#2E281B"/>
 <text class="chip" x="218" y="259" text-anchor="middle">Geospatial</text>
-<rect x="279.8" y="240" width="91" height="28" rx="8" fill="#161B22" stroke="#30363D"/>
+<rect x="279.8" y="240" width="91" height="28" rx="8" fill="#0C0B08" stroke="#2E281B"/>
 <text class="chip" x="325" y="259" text-anchor="middle">Data Viz</text>
 </g>
-<line x1="32" y1="288" x2="568" y2="288" stroke="#30363D"/>
-<text class="cta" x="568" y="313" text-anchor="end" style="fill:#8B949E">COMING SOON</text>
+<line x1="32" y1="288" x2="568" y2="288" stroke="#2E281B"/>
+<text class="cta" x="568" y="313" text-anchor="end" style="fill:#9A917D">COMING SOON</text>
+<g clip-path="url(#lx-card)"><g class="lx-sheen"><rect x="-300" width="240" height="330" transform="skewX(-20)" fill="url(#lx-sheen)"/></g></g><rect x=".75" y=".75" width="598.5" height="328.5" rx="16" fill="none" stroke="#E6C477" stroke-opacity=".3" stroke-width="1.5"/><rect class="lx-trail" x="1.5" y="1.5" width="597" height="327" rx="16" fill="none" stroke="url(#foil)" stroke-width="2.5" pathLength="1000" stroke-dasharray="110 890" stroke-linecap="round" style="animation-delay:0s"/><rect class="lx-trail" x="1.5" y="1.5" width="597" height="327" rx="16" fill="none" stroke="url(#foil)" stroke-width="2.5" pathLength="1000" stroke-dasharray="110 890" stroke-linecap="round" style="animation-delay:-3.5s"/>
 </svg>

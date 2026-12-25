@@ -5,7 +5,7 @@ Commands come from the "terminal" list in data/profile.json. Output lines may us
 {total}, {active}, {current} and {longest} placeholders filled from live stats.
 """
 from contrib_stats import compute_stats
-from theme import MONO, THEMES, esc, load_json, load_profile, svg_open, window_chrome, write_svg
+from theme import MONO, THEMES, esc, foil_gradient, guilloche, load_json, load_profile, luxe, svg_open, window_chrome, write_svg
 
 W = 1200
 PAD_X, TOP, LINE_H = 34, 84, 34
@@ -86,17 +86,21 @@ def render(t, profile, stats):
         f'keyTimes="0;{last_start / dur:.4f}" values="0;1"/>'
         f'<animate attributeName="fill-opacity" values="1;0;1" dur="1s" repeatCount="indefinite" calcMode="discrete"/></rect>'
     )
+    lx = luxe(t, W, H, dust=14, seed=21, trail=True)
     return [
         svg_open(W, H, "Animated terminal: whoami"),
-        f"<defs>{''.join(defs)}</defs>",
+        f"<defs>{foil_gradient(t, 'foil')}{lx.defs}{''.join(defs)}</defs>",
         "<style>",
+        lx.css,
         f".c{{font:600 17px {MONO};fill:{t.text}}}",
         f".o{{font:500 17px {MONO}}}",
         "</style>",
-        f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="{t.bg}" stroke="{t.line}" stroke-width="1.5"/>',
+        lx.back,
+        f'<g clip-path="url(#lx-card)">{guilloche(t, W - 130, H - 60, 260, n=24, squash=.4, dur=100, opacity=.26)}</g>',
         window_chrome(t, W, f"{profile['handle']}@github: ~ — zsh"),
         *body,
         cursor,
+        lx.front,
         "</svg>",
     ]
 

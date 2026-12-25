@@ -1,221 +1,160 @@
 #!/usr/bin/env python3
 """Generate the brand SVGs: hero header, section titles and footer."""
-import random
-
 from contrib_stats import compute_stats
-from theme import MONO, SANS, THEMES, esc, load_json, load_profile, neon_gradient, svg_open, write_svg
+from theme import (MONO, SANS, SERIF, THEMES, esc, foil_gradient, glint, guilloche, load_json, load_profile, luxe,
+                   ornament, silk, svg_open, write_svg)
 
 W = 1200
 
 SECTIONS = [
-    ("about", "01", "about.md", "The Engineer"),
-    ("terminal", "02", "whoami.sh", "Live Terminal"),
-    ("arsenal", "03", "stack.json", "Tech Arsenal"),
-    ("work", "04", "projects/", "Featured Work"),
-    ("journey", "05", "timeline.log", "The Journey"),
-    ("activity", "06", "git log", "Contribution Matrix"),
-    ("insights", "07", "analytics.py", "GitHub Analytics"),
-    ("connect", "08", "contact.sh", "Let’s Build Together"),
+    ("about", "01", "The Engineer"),
+    ("terminal", "02", "Live Terminal"),
+    ("arsenal", "03", "Tech Arsenal"),
+    ("work", "04", "Featured Work"),
+    ("journey", "05", "The Journey"),
+    ("activity", "06", "Contribution Matrix"),
+    ("insights", "07", "GitHub Analytics"),
+    ("connect", "08", "Let’s Build Together"),
 ]
 
-RAIN_CHARS = "01{}[]<>/=;:$#*+-~ABCDEF0123456789"
 
-
-def typed_clip(cid, x, y, h, full_w, chars, start, step, dur):
-    """clipPath whose width grows one character at a time (discrete SMIL steps)."""
-    times, vals = ["0"], ["0"]
-    for i in range(1, chars + 1):
-        times.append(f"{(start + i * step) / dur:.4f}")
-        vals.append(f"{full_w * i / chars:.1f}")
-    return (
-        f'<clipPath id="{cid}"><rect x="{x}" y="{y}" width="0" height="{h}">'
-        f'<animate attributeName="width" dur="{dur}s" fill="freeze" calcMode="discrete" '
-        f'keyTimes="{";".join(times)}" values="{";".join(vals)}"/></rect></clipPath>'
-    )
-
-
-def corner_brackets(t, x, y, w, h, size=26):
-    s = size
-    paths = [
-        f"M{x} {y + s} V{y} H{x + s}", f"M{x + w - s} {y} H{x + w} V{y + s}",
-        f"M{x} {y + h - s} V{y + h} H{x + s}", f"M{x + w - s} {y + h} H{x + w} V{y + h - s}",
-    ]
-    return "".join(f'<path d="{d}" fill="none" stroke="{t.c1}" stroke-width="2"/>' for d in paths)
+def deco_corners(t, w, h):
+    """Stepped art-deco corners that draw themselves in."""
+    d = "M0 74V14H14V0H74M8 60V22H22V8H60"
+    return "".join(
+        f'<g transform="translate({x} {y}) scale({sx} {sy})"><path class="deco" d="{d}" pathLength="100" fill="none" '
+        f'stroke="{t.c1}" stroke-opacity=".75" stroke-width="1.3"/></g>'
+        for x, y, sx, sy in ((22, 22, 1, 1), (w - 22, 22, -1, 1), (22, h - 22, 1, -1), (w - 22, h - 22, -1, -1)))
 
 
 def header(t, profile, stats):
-    H = 440
+    H = 480
     cx = W / 2
-    rng = random.Random(2329)
-
-    rain = []
-    for i, x in enumerate(range(30, W, 46)):
-        chars = "".join(rng.choice(RAIN_CHARS) for _ in range(26))
-        tspans = "".join(f'<tspan x="{x}" dy="18">{esc(c)}</tspan>' for c in chars)
-        dur, delay = rng.uniform(9, 18), rng.uniform(0, 18)
-        color = t.c1 if i % 3 else t.c2
-        rain.append(
-            f'<text class="rain" y="-470" style="fill:{color};animation-duration:{dur:.1f}s;'
-            f'animation-delay:-{delay:.1f}s">{tspans}</text>'
-        )
+    lx = luxe(t, W, H, r=18, dust=34, seed=2329, sheen=8)
+    initials = "".join(word[0] for word in profile["name"].split())
+    name = esc(profile["name"].upper())
 
     # rotating roles: each visible for an equal slice of the cycle
     roles = profile["roles"]
-    n, cycle = len(roles), 3.2 * len(roles)
-    slice_pct = 100 / n
+    cycle, slice_pct = 3.2 * len(roles), 100 / len(roles)
     role_css, role_svg = [], []
     for i, role in enumerate(roles):
         a = i * slice_pct
         b = a + slice_pct
         role_css.append(
-            f"@keyframes role{i}{{0%,{max(a - 0.01, 0):.2f}%{{opacity:0;transform:translateY(12px)}}"
-            f"{a + 3:.2f}%,{b - 4:.2f}%{{opacity:1;transform:none}}{b:.2f}%,100%{{opacity:0;transform:translateY(-12px)}}}}"
-            f".role{i}{{animation:role{i} {cycle:.1f}s ease-in-out infinite}}"
-        )
-        role_svg.append(
-            f'<text class="role role{i}" x="{cx}" y="300" text-anchor="middle">'
-            f'<tspan style="fill:{t.c1}">&lt;</tspan> {esc(role)} <tspan style="fill:{t.c1}">/&gt;</tspan></text>'
-        )
+            f"@keyframes role{i}{{0%,{max(a - 0.01, 0):.2f}%{{opacity:0;transform:translateY(14px)}}"
+            f"{a + 4:.2f}%,{b - 4:.2f}%{{opacity:1;transform:none}}{b:.2f}%,100%{{opacity:0;transform:translateY(-14px)}}}}"
+            f".role{i}{{animation:role{i} {cycle:.1f}s ease-in-out infinite}}")
+        role_svg.append(f'<text class="role role{i}" x="{cx}" y="342" text-anchor="middle">{esc(role)}</text>')
 
-    prompt = f"./init.sh --user {profile['handle']}"
-    prompt_w = (len(prompt) + 2) * 9.0  # 15px monospace glyphs are ~0.6em wide
-    prompt_x = cx - prompt_w / 2
-    chips = [
-        (t.ok, "Open to opportunities"),
-        (t.c2, profile["location"]),
-        (t.c3, f"{stats['total']:,} contributions / year" if stats else f"Building since {profile['since']}"),
-    ]
-    chip_w = [len(label) * 8.2 + 46 for _, label in chips]
-    x = cx - (sum(chip_w) + 16 * (len(chips) - 1)) / 2
-    chip_svg = []
-    for (color, label), w in zip(chips, chip_w):
-        chip_svg.append(
-            f'<rect x="{x:.0f}" y="342" width="{w:.0f}" height="34" rx="17" fill="{t.panel}" stroke="{t.line}"/>'
-            f'<circle class="pulse" cx="{x + 20:.0f}" cy="359" r="5" fill="{color}"/>'
-            f'<text class="chip" x="{x + 34:.0f}" y="364">{esc(label)}</text>'
-        )
-        x += w + 16
+    facts = ["Open to opportunities", profile["location"],
+             f"{stats['total']:,} contributions / year" if stats else f"Building since {profile['since']}"]
+    fact_line = f'<tspan style="fill:{t.c1}">   ◆   </tspan>'.join(esc(f) for f in facts)
 
+    name_attrs = f'class="name" x="{cx}" y="246" text-anchor="middle" textLength="900" lengthAdjust="spacingAndGlyphs"'
     return [
         svg_open(W, H, f"{profile['name']} — {profile['headline']}"),
         "<defs>",
-        neon_gradient(t, "neon", dur="5s"),
-        f'<radialGradient id="g1"><stop offset="0" stop-color="{t.c1}" stop-opacity="{t.glow}"/>'
+        foil_gradient(t, "foil", dur="7s"),
+        lx.defs,
+        f'<radialGradient id="halo"><stop offset="0" stop-color="{t.c1}" stop-opacity=".2"/>'
         f'<stop offset="1" stop-color="{t.c1}" stop-opacity="0"/></radialGradient>',
-        f'<radialGradient id="g2"><stop offset="0" stop-color="{t.c2}" stop-opacity="{t.glow}"/>'
-        f'<stop offset="1" stop-color="{t.c2}" stop-opacity="0"/></radialGradient>',
-        f'<pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">'
-        f'<path d="M44 0H0V44" fill="none" stroke="{t.line}" stroke-width="1"/></pattern>',
-        '<linearGradient id="vfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/>'
-        '<stop offset=".3" stop-color="#fff" stop-opacity="1"/><stop offset=".7" stop-color="#fff" stop-opacity="1"/>'
-        '<stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>',
-        f'<mask id="fade"><rect width="{W}" height="{H}" fill="url(#vfade)"/></mask>',
-        typed_clip("typed", prompt_x, 92, 30, prompt_w + 4, len(prompt) + 2, 0.4, 0.055, 3.2),
+        # dims the engraving and silk behind the text so the name stays readable
+        '<radialGradient id="quiet" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".8"/>'
+        '<stop offset=".6" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>',
+        f'<clipPath id="open"><rect x="0" y="150" width="{W}" height="130">'
+        f'<animate attributeName="x" values="{cx};0" dur="1.8s" calcMode="spline" keySplines=".2 .8 .2 1" keyTimes="0;1"/>'
+        f'<animate attributeName="width" values="0;{W}" dur="1.8s" calcMode="spline" keySplines=".2 .8 .2 1" keyTimes="0;1"/>'
+        "</rect></clipPath>",
         "</defs>",
         "<style>",
-        f".rain{{font:500 14px {MONO};opacity:.16;animation:fall 12s linear infinite}}",
-        f"@keyframes fall{{from{{transform:translateY(0)}}to{{transform:translateY({H + 480}px)}}}}",
-        f".name{{font:800 84px {SANS};letter-spacing:1px}}",
-        f".role{{font:600 22px {MONO};fill:{t.text};opacity:0}}",
-        f".prompt{{font:500 15px {MONO};fill:{t.muted}}}",
-        f".chip{{font:600 14px {MONO};fill:{t.text}}}",
-        "@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(60px,-30px)}}",
-        ".drift1{animation:drift 14s ease-in-out infinite}.drift2{animation:drift 18s ease-in-out infinite reverse}",
-        "@keyframes glitchA{0%,90%,100%{opacity:0;transform:none}91%{opacity:.85;transform:translate(-5px,2px)}"
-        "92.5%{opacity:.85;transform:translate(4px,-2px)}94%{opacity:0}}",
-        "@keyframes glitchB{0%,90%,100%{opacity:0;transform:none}91%{opacity:.85;transform:translate(5px,-2px)}"
-        "92.5%{opacity:.85;transform:translate(-4px,1px)}94%{opacity:0}}",
-        ".gA{animation:glitchA 7s steps(1) infinite}.gB{animation:glitchB 7s steps(1) infinite}",
-        "@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}",
-        ".in{animation:rise 1s cubic-bezier(.2,.8,.2,1) .2s both}",
-        "@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}.pulse{animation:pulse 1.8s ease-in-out infinite}",
-        "@keyframes blink{50%{opacity:0}}.cur{animation:blink 1s steps(1) infinite}",
+        lx.css,
+        f".name{{font:700 92px {SERIF};letter-spacing:4px}}",
+        f".role{{font:italic 400 30px {SERIF};fill:{t.text};letter-spacing:1px;opacity:0}}",
+        f".caps{{font:600 14px {SANS};fill:{t.muted};letter-spacing:7px}}",
+        f".fact{{font:500 15px {SANS};fill:{t.text};letter-spacing:1px}}",
+        f".mono{{font:700 25px {SERIF};letter-spacing:1px}}",
+        "@keyframes deco{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}"
+        ".deco{stroke-dasharray:100;animation:deco 2.6s ease-out both}",
+        "@keyframes breathe{0%,100%{opacity:.55;transform:none}50%{opacity:1;transform:scale(1.12)}}"
+        f".halo{{transform-origin:{cx}px 220px;animation:breathe 7s ease-in-out infinite}}",
+        "@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}.in{animation:rise 1.2s ease-out .6s both}",
         *role_css,
         "</style>",
-        f'<rect width="{W}" height="{H}" rx="18" fill="{t.bg}"/>',
-        f'<rect width="{W}" height="{H}" rx="18" fill="url(#grid)" opacity=".5"/>',
-        f'<circle class="drift1" cx="230" cy="120" r="320" fill="url(#g1)"/>',
-        f'<circle class="drift2" cx="980" cy="330" r="340" fill="url(#g2)"/>',
-        f'<g mask="url(#fade)">{"".join(rain)}</g>',
-        corner_brackets(t, 24, 24, W - 48, H - 48),
-        f'<text class="prompt" x="{prompt_x:.0f}" y="112" clip-path="url(#typed)">'
-        f'<tspan style="fill:{t.c1}">❯</tspan> {esc(prompt)}</text>',
-        f'<rect class="cur" x="{prompt_x + prompt_w + 6:.0f}" y="98" width="9" height="18" fill="{t.c1}"/>',
-        f'<g class="in">',
-        f'<text class="name gA" x="{cx}" y="222" text-anchor="middle" textLength="880" lengthAdjust="spacingAndGlyphs" style="fill:{t.c1}">{esc(profile["name"].upper())}</text>',
-        f'<text class="name gB" x="{cx}" y="222" text-anchor="middle" textLength="880" lengthAdjust="spacingAndGlyphs" style="fill:{t.c3}">{esc(profile["name"].upper())}</text>',
-        f'<text class="name" x="{cx}" y="222" text-anchor="middle" textLength="880" lengthAdjust="spacingAndGlyphs" fill="url(#neon)">{esc(profile["name"].upper())}</text>',
+        lx.back,
+        '<g clip-path="url(#lx-card)">',
+        f'<ellipse class="halo" cx="{cx}" cy="220" rx="560" ry="250" fill="url(#halo)"/>',
+        guilloche(t, cx, 226, 420, n=26, squash=0.42, dur=160, opacity=0.24),
+        guilloche(t, cx, 226, 250, n=18, squash=0.62, dur=110, opacity=0.2, reverse=True),
+        silk(t, W, 370, 62, strands=18, spread=7, dur=20, opacity=0.5),
+        f'<ellipse cx="{cx}" cy="268" rx="620" ry="190" fill="url(#quiet)"/>',
         "</g>",
+        deco_corners(t, W, H),
+        # monogram crest
+        f'<circle cx="{cx}" cy="82" r="33" fill="{t.bg}" stroke="url(#foil)" stroke-width="1.5"/>',
+        f'<circle class="lx-turn" cx="{cx}" cy="82" r="40" fill="none" stroke="{t.c1}" stroke-width="3" stroke-dasharray="1 5.28" '
+        f'style="transform-origin:{cx}px 82px;animation-duration:30s"/>',
+        f'<text class="mono" x="{cx}" y="91" text-anchor="middle" fill="url(#foil)">{esc(initials)}</text>',
+        f'<text class="caps in" x="{cx + 3}" y="158" text-anchor="middle">{esc(profile["headline"].upper())}</text>',
+        f'<g clip-path="url(#open)"><text {name_attrs} fill="url(#foil)">{name}</text></g>',
+        glint(163, 184, 20, 1.6), glint(618, 178, 15, 3.4, 6), glint(1034, 238, 22, 4.4, 7),
+        ornament(t, cx, 288, 270),
         *role_svg,
-        *chip_svg,
+        f'<text class="fact in" x="{cx}" y="404" text-anchor="middle" xml:space="preserve">{fact_line}</text>',
+        lx.front,
         "</svg>",
     ]
 
 
-def section_title(t, num, file, title):
-    H = 130
+def section_title(t, num, title):
+    H = 150
     cx = W / 2
-    bar = 260
+    lx = luxe(t, W, H, dust=8, seed=int(num), sheen=7)
     return [
         svg_open(W, H, title),
-        f"<defs>{neon_gradient(t, 'neon', dur='6s')}"
-        f'<filter id="blur" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="4"/></filter></defs>',
+        f"<defs>{foil_gradient(t, 'foil', dur='6s')}{lx.defs}</defs>",
         "<style>",
-        f".n{{font:600 15px {MONO};fill:{t.muted}}}",
-        f".t{{font:800 46px {SANS};letter-spacing:.5px}}",
-        "@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}",
-        f".bar{{transform-origin:{cx}px 0;animation:grow 1.2s cubic-bezier(.2,.8,.2,1) both}}",
-        f"@keyframes travel{{0%,100%{{transform:translateX(-{bar / 2 - 6}px)}}50%{{transform:translateX({bar / 2 - 6}px)}}}}",
-        ".dot{animation:travel 3.2s ease-in-out infinite}",
-        "@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.in{animation:rise .9s ease-out both}",
+        lx.css,
+        f".n{{font:italic 400 19px {SERIF};fill:{t.muted};letter-spacing:2px}}",
+        f".t{{font:700 50px {SERIF};letter-spacing:1px}}",
+        "@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}.in{animation:rise 1s ease-out both}",
         "</style>",
-        f'<text class="n in" x="{cx}" y="28" text-anchor="middle"><tspan style="fill:{t.c1}">//</tspan> {num} '
-        f'<tspan style="fill:{t.c2}">·</tspan> {esc(file)}</text>',
-        f'<text class="t in" x="{cx}" y="86" text-anchor="middle" fill="url(#neon)">{esc(title)}</text>',
-        f'<rect class="bar" x="{cx - bar / 2}" y="108" width="{bar}" height="4" rx="2" fill="url(#neon)"/>',
-        f'<g class="dot"><circle cx="{cx}" cy="110" r="9" fill="{t.c1}" opacity=".6" filter="url(#blur)"/>'
-        f'<circle cx="{cx}" cy="110" r="4" fill="{t.bg}" stroke="{t.c1}" stroke-width="2"/></g>',
+        lx.back,
+        '<g clip-path="url(#lx-card)">',
+        guilloche(t, 0, H / 2, 150, n=16, squash=0.45, dur=80, opacity=0.3),
+        guilloche(t, W, H / 2, 150, n=16, squash=0.45, dur=80, opacity=0.3, reverse=True),
+        "</g>",
+        f'<text class="n in" x="{cx}" y="36" text-anchor="middle">N° {num}</text>',
+        f'<text class="t in" x="{cx}" y="90" text-anchor="middle" fill="url(#foil)">{esc(title)}</text>',
+        ornament(t, cx, 120, 230),
+        lx.front,
         "</svg>",
     ]
 
 
 def footer(t, profile):
-    H = 250
+    H = 280
     cx = W / 2
-
-    def wave(amp, length, y):
-        d = f"M0 {y}"
-        for x in range(0, W * 2 + length, length):
-            d += f" q{length / 4} {-amp} {length / 2} 0 t{length / 2} 0"
-        return d
-
-    msg = "exit 0  # see you in the next commit"
-    msg_w = (len(msg) + 2) * 9.6
-    msg_x = cx - msg_w / 2
+    lx = luxe(t, W, H, r=18, dust=24, seed=88, sheen=8)
     return [
         svg_open(W, H, "Thanks for visiting"),
-        f"<defs>{neon_gradient(t, 'neon', dur='6s')}"
-        + typed_clip("typed", msg_x, 120, 30, msg_w + 4, len(msg) + 2, 0.8, 0.06, 4)
-        + "</defs>",
+        f"<defs>{foil_gradient(t, 'foil', dur='6s')}{lx.defs}</defs>",
         "<style>",
-        f".t{{font:800 44px {SANS}}}",
-        f".m{{font:500 16px {MONO};fill:{t.muted}}}",
-        f".k{{font:700 13px {MONO};fill:{t.text};letter-spacing:2px}}",
-        f"@keyframes slide{{from{{transform:translateX(0)}}to{{transform:translateX(-{W}px)}}}}",
-        ".w1{animation:slide 14s linear infinite}.w2{animation:slide 20s linear infinite}",
-        "@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}.pulse{animation:pulse 1.8s ease-in-out infinite}",
-        "@keyframes blink{50%{opacity:0}}.cur{animation:blink 1s steps(1) infinite}",
+        lx.css,
+        f".t{{font:700 54px {SERIF};letter-spacing:1px}}",
+        f".m{{font:italic 400 21px {SERIF};fill:{t.text}}}",
+        f".k{{font:600 12px {SANS};fill:{t.muted};letter-spacing:5px}}",
         "</style>",
-        f'<rect width="{W}" height="{H}" rx="18" fill="{t.bg}" stroke="{t.line}"/>',
-        f'<clipPath id="card"><rect width="{W}" height="{H}" rx="18"/></clipPath>',
-        f'<g clip-path="url(#card)" opacity=".55">'
-        f'<path class="w1" d="{wave(14, 300, 214)}" fill="none" stroke="{t.c1}" stroke-width="2"/>'
-        f'<path class="w2" d="{wave(10, 400, 226)}" fill="none" stroke="{t.c2}" stroke-width="2"/></g>',
-        f'<text class="t" x="{cx}" y="86" text-anchor="middle" fill="url(#neon)">Thanks for visiting</text>',
-        f'<text class="m" x="{msg_x:.0f}" y="141" clip-path="url(#typed)"><tspan style="fill:{t.c1}">❯</tspan> {esc(msg)}</text>',
-        f'<rect class="cur" x="{msg_x + msg_w + 6:.0f}" y="127" width="9" height="18" fill="{t.c1}"/>',
-        f'<circle class="pulse" cx="{cx - 112}" cy="179" r="5" fill="{t.ok}"/>',
-        f'<text class="k" x="{cx - 98}" y="184">SYSTEM STATUS: ONLINE</text>',
+        lx.back,
+        '<g clip-path="url(#lx-card)">',
+        silk(t, W, 215, 30, strands=14, spread=6, dur=15, opacity=0.5, waves=2),
+        "</g>",
+        f'<text class="t" x="{cx}" y="92" text-anchor="middle" fill="url(#foil)">Thanks for visiting</text>',
+        glint(822, 52, 16, 2), glint(384, 96, 12, 3.6, 6),
+        ornament(t, cx, 122, 200),
+        f'<text class="m" x="{cx}" y="160" text-anchor="middle">See you in the next commit</text>',
+        f'<text class="k" x="{cx + 2}" y="256" text-anchor="middle">{esc(profile["name"].upper())}</text>',
+        lx.front,
         "</svg>",
     ]
 
@@ -226,8 +165,8 @@ def main():
     for t in THEMES:
         write_svg(t, "header.svg", header(t, profile, stats))
         write_svg(t, "footer.svg", footer(t, profile))
-        for slug, num, file, title in SECTIONS:
-            write_svg(t, f"titles/{slug}.svg", section_title(t, num, file, title))
+        for slug, num, title in SECTIONS:
+            write_svg(t, f"titles/{slug}.svg", section_title(t, num, title))
 
 
 if __name__ == "__main__":

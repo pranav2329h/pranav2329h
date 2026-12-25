@@ -2,7 +2,8 @@
 """Generate the live commit feed: my latest real commits rolling upward like credits."""
 from datetime import date
 
-from theme import LANG_COLORS, MONO, THEMES, esc, load_json, load_profile, svg_open, window_chrome, write_svg
+from theme import (LANG_COLORS, MONO, THEMES, esc, foil_gradient, load_json, load_profile, luxe, svg_open, window_chrome,
+                   write_svg)
 
 W = 1200
 ROW_H = 52
@@ -39,15 +40,19 @@ def render(t, profile, commits, today):
         )
     loop_h = len(commits) * ROW_H
     H = VIEW_TOP + VIEW_H + 54
+    lx = luxe(t, W, H, dust=14, seed=44, trail=True, sheen=10)
     return [
         svg_open(W, H, "Live feed of recent commits: " + "; ".join(c["message"] for c in commits[:5])),
         "<defs>",
+        foil_gradient(t, "foil"),
+        lx.defs,
         f'<clipPath id="view"><rect x="0" y="{VIEW_TOP}" width="{W}" height="{VIEW_H}"/></clipPath>',
         '<linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/>'
         '<stop offset=".16" stop-color="#fff"/><stop offset=".84" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>',
         f'<mask id="fade"><rect x="0" y="{VIEW_TOP}" width="{W}" height="{VIEW_H}" fill="url(#v)"/></mask>',
         "</defs>",
         "<style>",
+        lx.css,
         f".sha{{font:700 16px {MONO};fill:{t.c3}}}",
         f".repo{{font:700 16px {MONO};fill:{t.c2}}}",
         f".msg{{font:500 16px {MONO};fill:{t.text}}}",
@@ -57,7 +62,7 @@ def render(t, profile, commits, today):
         f".roll{{animation:roll {len(commits) * SECONDS_PER_ROW:.1f}s linear infinite}}",
         "@keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}.pulse{animation:pulse 1.4s ease-in-out infinite}",
         "</style>",
-        f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="{t.bg}" stroke="{t.line}" stroke-width="1.5"/>',
+        lx.back,
         window_chrome(t, W, f"{profile['handle']}@github: ~ — git log --all --author={profile['handle']}"),
         f'<text class="cmd" x="40" y="76"><tspan style="fill:{t.ok}">➜</tspan> <tspan style="fill:{t.c1}">git log</tspan> '
         f'--all --oneline --no-merges <tspan style="fill:{t.muted}"># live feed, refreshed daily</tspan></text>',
@@ -68,6 +73,7 @@ def render(t, profile, commits, today):
         f'<text class="when" x="40" y="{H - 18}"><tspan class="pulse" style="fill:{t.ok}">●</tspan> LIVE · '
         f'{len(commits)} latest hand-written commits across public repos</text>',
         f'<text class="when" x="{W - 40}" y="{H - 18}" text-anchor="end">bots &amp; merges filtered out</text>',
+        lx.front,
         "</svg>",
     ]
 

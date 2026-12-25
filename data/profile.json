@@ -47,14 +47,19 @@
     ["AWS", "Docker", "Jenkins", "Terraform", "Kubernetes", "Linux"],
     ["TensorFlow", "PyTorch", "Scikit-learn", "SHAP", "MongoDB", "MySQL", "Firebase", "Next.js"]
   ],
+  "pillars": [
+    ["AI & Machine Learning", ["Scikit-learn", "SHAP", "NLP", "Deep Learning"]],
+    ["Full Stack", ["React", "Flask", "Django", "Node.js"]],
+    ["Cloud & DevOps", ["AWS", "Docker", "Jenkins", "Terraform"]]
+  ],
   "skills": [
-    ["Languages", "python,java,js,ts,bash"],
-    ["Frontend", "html,css,react,nextjs,tailwind,vite"],
-    ["Backend", "flask,django,nodejs,express,spring"],
-    ["AI / ML", "tensorflow,pytorch,sklearn"],
-    ["Data", "mysql,mongodb,firebase,prisma,sqlite"],
-    ["Cloud & DevOps", "aws,docker,kubernetes,jenkins,terraform,githubactions,nginx,linux"],
-    ["Tools", "git,github,vscode,postman"]
+    ["Languages", ["Python", "Java", "JavaScript", "TypeScript", "Bash"]],
+    ["Frontend", ["HTML", "CSS", "React", "Next.js", "Tailwind", "Vite"]],
+    ["Backend", ["Flask", "Django", "Node.js", "Express", "Spring"]],
+    ["AI / ML", ["TensorFlow", "PyTorch", "Scikit-learn"]],
+    ["Data", ["MySQL", "MongoDB", "Firebase", "Prisma", "SQLite"]],
+    ["Cloud & DevOps", ["AWS", "Docker", "Kubernetes", "Jenkins", "Terraform", "GitHub Actions", "Nginx", "Linux"]],
+    ["Tools", ["Git", "GitHub", "VS Code", "Postman"]]
   ],
   "projects": [
     {

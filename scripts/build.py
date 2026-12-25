@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate every profile SVG (dark + light) and README.md from data/ (no network).
+"""Regenerate every profile SVG and README.md from data/ (no network).
 
     python scripts/fetch_contributions.py   # refresh calendar data
     python scripts/fetch_repos.py           # refresh repo + account stats
@@ -14,11 +14,12 @@ import make_marquee
 import make_orbit
 import make_project_cards
 import make_readme
+import make_skills
 import make_terminal
 import make_timeline
 import render_heatmap_svg
 
-STEPS = [make_brand, make_marquee, make_info_card, make_terminal, make_orbit, make_project_cards,
+STEPS = [make_brand, make_marquee, make_info_card, make_terminal, make_skills, make_orbit, make_project_cards,
          make_timeline, render_heatmap_svg, make_feed, make_readme]
 
 
