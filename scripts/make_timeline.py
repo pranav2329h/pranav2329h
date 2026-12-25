@@ -8,7 +8,7 @@ each milestone pops in as the line reaches it.
 from datetime import datetime
 
 from contrib_stats import compute_stats
-from theme import MONO, SERIF, THEMES, esc, foil_gradient, load_json, load_profile, luxe, silk, svg_open, write_svg
+from theme import MONO, THEMES, accent_gradient, esc, hud, load_json, load_profile, signal, svg_open, write_svg
 
 W, H = 1200, 330
 AXIS_Y = 162
@@ -37,20 +37,19 @@ def render(t, events):
     left, right = 160, W - 160
     step = (right - left) / (len(events) - 1)
     colors = [t.c1, t.c2, t.c3]
-    lx = luxe(t, W, H, dust=18, seed=33, trail=True)
+    hx = hud(t, W, H, rain=24, seed=33, trail=True, scan=5, rain_opacity=.16)
     out = [
         svg_open(W, H, "Journey: " + "; ".join(f"{d} {title}" for d, title, _ in events)),
         "<defs>",
-        foil_gradient(t, "foil"),
-        lx.defs,
+        accent_gradient(t, "accent"),
+        hx.defs,
         f'<linearGradient id="axis" x1="{left}" x2="{right}" gradientUnits="userSpaceOnUse">'
         f'<stop offset="0" stop-color="{t.c1}"/><stop offset=".5" stop-color="{t.c2}"/><stop offset="1" stop-color="{t.c3}"/></linearGradient>',
-        '<filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>',
         "</defs>",
         "<style>",
-        lx.css,
+        hx.css,
         f".date{{font:700 13px {MONO};letter-spacing:2px}}",
-        f".title{{font:700 21px {SERIF};fill:{t.text}}}",
+        f".title{{font:800 18px {MONO};fill:{t.text}}}",
         f".sub{{font:500 13px {MONO};fill:{t.muted}}}",
         f"@keyframes draw{{from{{stroke-dashoffset:{right - left}}}to{{stroke-dashoffset:0}}}}",
         f".line{{stroke-dasharray:{right - left};animation:draw {DRAW}s cubic-bezier(.45,0,.25,1) .3s both}}",
@@ -61,13 +60,13 @@ def render(t, events):
         "@keyframes ping{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.2);opacity:0}}",
         ".ping{transform-box:fill-box;transform-origin:center;animation:ping 1.8s ease-out infinite}",
         "</style>",
-        lx.back,
-        f'<g clip-path="url(#lx-card)">{silk(t, W, AXIS_Y, 46, strands=10, spread=8, dur=18, opacity=.22)}</g>',
+        hx.back,
+        f'<g clip-path="url(#hx-card)">{signal(t, W, AXIS_Y, 44, period=400, dur=5, opacity=.28)}</g>',
         f'<line x1="{left}" y1="{AXIS_Y}" x2="{right}" y2="{AXIS_Y}" stroke="{t.line}" stroke-width="4" stroke-linecap="round"/>',
         f'<line class="line" x1="{left}" y1="{AXIS_Y}" x2="{right}" y2="{AXIS_Y}" stroke="url(#axis)" stroke-width="4" stroke-linecap="round"/>',
-        # a comet keeps travelling the finished line (SMIL for broad renderer support)
-        f'<circle r="6" fill="{t.c1}" filter="url(#glow)" opacity="0"><set attributeName="opacity" to="1" begin="{DRAW + .5}s"/>'
-        f'<animateMotion path="M{left} {AXIS_Y} H{right}" dur="4s" begin="{DRAW + .5}s" repeatCount="indefinite"/></circle>',
+        # data packets keep travelling the finished line (SMIL for broad renderer support)
+        *(f'<rect x="-9" y="-3" width="18" height="6" fill="{t.text}" opacity="0"><set attributeName="opacity" to="1" begin="{DRAW + k * .7:.1f}s"/>'
+          f'<animateMotion path="M{left} {AXIS_Y} H{right}" dur="2.8s" begin="{DRAW + k * .7:.1f}s" repeatCount="indefinite"/></rect>' for k in range(4)),
     ]
     for i, (when, title, sub) in enumerate(events):
         x = left + i * step
@@ -80,7 +79,7 @@ def render(t, events):
                    f'stroke="{t.line}" stroke-width="2" stroke-dasharray="3 4"/>')
         if last:
             out.append(f'<circle class="ping" cx="{x}" cy="{AXIS_Y}" r="10" fill="{t.ok}" style="animation-delay:{delay:.2f}s"/>')
-        out.append(f'<path class="node" d="M{x} {AXIS_Y - 14}l14 14l-14 14l-14 -14Z" fill="{t.bg}" stroke="{t.ok if last else color}" '
+        out.append(f'<path class="node" d="M{x} {AXIS_Y - 14}l12 7v14l-12 7l-12 -7v-14Z" fill="{t.bg}" stroke="{t.ok if last else color}" '
                    f'stroke-width="3" style="animation-delay:{delay:.2f}s"/>')
         out.append(
             f'<g class="lab" style="--d:{-12 if up else 12}px;animation-delay:{delay + .1:.2f}s">'
@@ -88,7 +87,7 @@ def render(t, events):
             f'<text class="title" x="{x}" y="{ty + 26}" text-anchor="middle">{esc(title)}</text>'
             f'<text class="sub" x="{x}" y="{ty + 46}" text-anchor="middle">{esc(sub)}</text></g>'
         )
-    out += [lx.front, "</svg>"]
+    out += [hx.front, "</svg>"]
     return out
 
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Generate the identity card: animated hologram portrait + neofetch facts.
+"""Generate the identity card: portrait decrypted from binary + neofetch facts.
 
-Portrait loop (CYCLE seconds), in front of slowly rotating gold rings:
-  1. gold halftone dots ripple outwards from the face
-  2. a light beam sweeps upwards, turning the dots into the real photo
-  3. a target reticle locks on to the face while the photo slowly zooms
-  4. the photo splits into vertical strips that slide away, then it loops
+Portrait loop (CYCLE seconds), in front of slowly rotating target rings:
+  1. rows of 0s and 1s cascade down and form the face
+  2. a light beam sweeps upwards, decrypting the code into the real photo
+  3. a target reticle locks on to the face while the picture glitches
+  4. the photo tears into slices that shoot off sideways, then it loops
 
 The photo comes from data/avatar.jpg (create it with scripts/set_photo.py). A plain
 white background is cut out automatically. Without a photo, an animated monogram is
@@ -13,19 +13,18 @@ shown instead. Live stats come from contributions.json.
 """
 import base64
 import io
-import math
+import random
 
 from contrib_stats import compute_stats
-from theme import (AVATAR, MONO, SERIF, THEMES, esc, foil_gradient, glint, guilloche, load_json, load_profile, luxe,
-                   svg_open, window_chrome, write_svg)
+from theme import (AVATAR, MONO, THEMES, accent_gradient, code_rain, esc, glitch, hud, load_json, load_profile, svg_open,
+                   window_chrome, write_svg)
 
 W, H = 1200, 540
 PX, PY, PW, PH = 40, 76, 336, 420          # photo frame (4:5)
 ROW_X, VAL_X, ROW_Y0, ROW_STEP = 430, 570, 150, 28
 FX, FY = PX + PW * 0.5, PY + PH * 0.39     # face centre inside the frame
-DOT = 8                                     # halftone cell size in px
-RINGS = 14                                  # ripple groups, animated one after another
-STRIPS = 7                                  # vertical strips for the exit
+CELL = 8                                    # size of one 0/1 character cell in px
+SLICES = 14                                 # horizontal slices for glitches and the exit
 CYCLE = 14
 BEAM = (0.20, 0.34)                         # when the beam sweeps, as fractions of CYCLE
 
@@ -64,6 +63,14 @@ def cut_out(img):
     return Image.frombytes("RGBA", img.size, bytes(data))
 
 
+def subject_tone(img, cut):
+    """Brightness of the person only, stretched so facial features stay readable."""
+    from PIL import ImageFilter, ImageOps
+
+    gray = img.convert("L").filter(ImageFilter.UnsharpMask(radius=14, percent=160, threshold=0))
+    return ImageOps.equalize(gray, mask=cut.getchannel("A").point(lambda a: 255 if a > 200 else 0))
+
+
 def load_avatar():
     """Prepare every representation of the photo the animation needs, or None."""
     if not AVATAR.exists():
@@ -76,30 +83,31 @@ def load_avatar():
     buf = io.BytesIO()
     cut.save(buf, "WEBP", quality=86, method=6)
 
-    size = (PW // DOT, PH // DOT)
+    size = (PW // CELL, PH // CELL)
     return {
         "photo": base64.b64encode(buf.getvalue()).decode("ascii"),
-        "tone": ImageOps.autocontrast(img.convert("L")).resize(size, Image.Resampling.BOX),
+        "tone": subject_tone(img, cut).resize(size, Image.Resampling.BOX),
         "alpha": cut.getchannel("A").resize(size, Image.Resampling.BOX),
     }
 
 
-def halftone(t, avatar):
-    """Dots sized by tone, grouped into rings so they can ripple out from the face."""
+def binary_face(t, avatar):
+    """The portrait drawn with 0s and 1s; brighter areas get brighter digits."""
     tone, alpha = avatar["tone"], avatar["alpha"]
-    rings = [[] for _ in range(RINGS)]
-    far = math.hypot(PW / 2, PY + PH - FY)
-    top = (PH - tone.height * DOT) / 2
+    rng = random.Random(1)
+    colors = [t.heat[1], t.heat[2], t.heat[3], t.c1, t.heat[4]]
+    top = (PH - tone.height * CELL) / 2
+    rows = []
     for r in range(tone.height):
+        levels = [[] for _ in colors]
         for c in range(tone.width):
-            if alpha.getpixel((c, r)) < 110:
-                continue
-            v = tone.getpixel((c, r)) / 255
-            cx, cy = PX + (c + .5) * DOT, PY + top + (r + .5) * DOT
-            ring = min(RINGS - 1, int(math.hypot(cx - FX, cy - FY) / far * RINGS))
-            rings[ring].append(f'<circle cx="{cx:g}" cy="{cy:g}" r="{0.9 + 3.3 * v:.1f}"/>')
-    return "".join(f'<g class="ring" style="animation-delay:{i * .09:.2f}s">{"".join(dots)}</g>'
-                   for i, dots in enumerate(rings))
+            if alpha.getpixel((c, r)) >= 110:
+                levels[min(len(colors) - 1, tone.getpixel((c, r)) * len(colors) // 256)].append(PX + c * CELL + 1)
+        y = PY + top + (r + 1) * CELL - 1
+        texts = "".join(f'<text x="{" ".join(map(str, xs))}" y="{y:g}" fill="{color}">{"".join(rng.choice("01") for _ in xs)}</text>'
+                        for xs, color in zip(levels, colors) if xs)
+        rows.append(f'<g class="code" style="animation-delay:{r * .03:.2f}s">{texts}</g>')
+    return "".join(rows)
 
 
 def beam_clip(cid, start, end):
@@ -114,7 +122,7 @@ def beam_clip(cid, start, end):
 def halo():
     rings = [(118, 2, "150 90 20 111", "26s", ""), (140, 1.5, "4 10", "40s", " rev"), (166, 2.5, "210 311", "18s", "")]
     return "".join(
-        f'<circle class="halo{rev}" cx="{FX:g}" cy="{FY:g}" r="{r}" fill="none" stroke="url(#foil)" stroke-width="{sw}" '
+        f'<circle class="halo{rev}" cx="{FX:g}" cy="{FY:g}" r="{r}" fill="none" stroke="url(#accent)" stroke-width="{sw}" '
         f'stroke-dasharray="{dash}" opacity=".7" style="animation-duration:{dur}"/>' for r, sw, dash, dur, rev in rings)
 
 
@@ -133,32 +141,31 @@ def photo_panel(t, avatar, handle):
         '<g clip-path="url(#frame)">',
     ]
     if avatar:
-        # Embed the photo once; every strip references it with <use>.
-        sw = w / STRIPS
-        strips = "".join(f'<clipPath id="v{i}"><rect x="{x + i * sw:g}" y="{y}" width="{sw + .5:g}" height="{h}"/></clipPath>'
-                         for i in range(STRIPS))
+        # Embed the photo once; every slice references it with <use>.
+        sh = h / SLICES
+        slices = "".join(f'<clipPath id="v{i}"><rect x="{x}" y="{y + i * sh:g}" width="{w}" height="{sh + .5:g}"/></clipPath>'
+                         for i in range(SLICES))
         out += [
             f'<defs><image id="ph" href="data:image/webp;base64,{avatar["photo"]}" x="{x}" y="{y}" width="{w}" height="{h}"/>'
-            f"{strips}{beam_clip('shown', (y + h, 0), (y, h))}{beam_clip('dotted', (y, h), (y, 0))}</defs>",
+            f"{slices}{beam_clip('shown', (y + h, 0), (y, h))}{beam_clip('coded', (y, h), (y, 0))}</defs>",
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#glow)"/>',
             halo(),
-            f'<g clip-path="url(#dotted)" fill="url(#dots)">{halftone(t, avatar)}</g>',
+            f'<g clip-path="url(#coded)">{binary_face(t, avatar)}</g>',
             '<g clip-path="url(#shown)"><g class="zoom">',
-            *(f'<g class="{"up" if i % 2 else "down"}" style="animation-delay:{i * .06:.2f}s">'
-              f'<g clip-path="url(#v{i})"><use href="#ph"/></g></g>' for i in range(STRIPS)),
+            *(f'<g class="{"right" if i * 7 % 3 else "left"}" style="animation-delay:{i * 5 % 7 * .05:.2f}s">'
+              f'<g clip-path="url(#v{i})"><use href="#ph"/></g></g>' for i in range(SLICES)),
             "</g></g>",
             reticle(t),
             f'<rect class="sweep" x="{x}" y="{y + h}" width="{w}" height="60" fill="url(#beam)"/>',
         ]
     else:
         out += [
-            f'<circle class="spin" cx="{x + w / 2}" cy="{y + h / 2 - 20}" r="104" fill="none" stroke="url(#foil)" '
+            f'<circle class="spin" cx="{x + w / 2}" cy="{y + h / 2 - 20}" r="104" fill="none" stroke="url(#accent)" '
             f'stroke-width="3" stroke-dasharray="120 533" stroke-linecap="round"/>',
             f'<circle cx="{x + w / 2}" cy="{y + h / 2 - 20}" r="90" fill="none" stroke="{t.line}"/>',
-            f'<text class="mono" x="{x + w / 2}" y="{y + h / 2 + 8}" text-anchor="middle" fill="url(#foil)">PH</text>',
+            f'<text class="mono" x="{x + w / 2}" y="{y + h / 2 + 8}" text-anchor="middle" fill="url(#accent)">PH</text>',
         ]
     out += [
-        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#crt)"/>',
         f'<rect x="{x}" y="{y}" width="{w}" height="44" fill="url(#shadeTop)"/>',
         f'<rect x="{x}" y="{y + h - 54}" width="{w}" height="54" fill="url(#shade)"/>',
         "</g>",
@@ -166,15 +173,15 @@ def photo_panel(t, avatar, handle):
         f'{"REC" if avatar else "ID.CARD"}</text>',
     ]
     if avatar:
-        for cls, label in (("lbl1", "HOLOGRAM ▸ SYNC"), ("lbl2", "IDENTITY ✔ LOCKED")):
+        for cls, label in (("lbl1", "DECRYPTING ▸ 0x1F"), ("lbl2", "TARGET ✔ LOCKED")):
             out.append(f'<text class="hud {cls}" x="{x + w - 16}" y="{y + 27}" text-anchor="end">{label}</text>')
     else:
         out.append(f'<text class="hud" x="{x + w - 16}" y="{y + 27}" text-anchor="end">v1.0</text>')
     out += [
         f'<text class="tag" x="{x + 16}" y="{y + h - 20}">{esc(handle.upper())} '
-        f'<tspan style="fill:{t.ok}">// VERIFIED ✔</tspan></text>',
+        f'<tspan style="fill:{t.ok}">// ROOT ACCESS ✔</tspan></text>',
         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="18" fill="none" stroke="{t.line}" stroke-width="1.5"/>',
-        f'<rect class="trail" x="{x}" y="{y}" width="{w}" height="{h}" rx="18" fill="none" stroke="url(#foil)" '
+        f'<rect class="trail" x="{x}" y="{y}" width="{w}" height="{h}" rx="18" fill="none" stroke="url(#accent)" '
         f'stroke-width="3" pathLength="1000" stroke-dasharray="180 820" stroke-linecap="round"/>',
     ]
     s = 22
@@ -185,15 +192,15 @@ def photo_panel(t, avatar, handle):
 
 # Phase keyframes, in percent of CYCLE. The sweep must match BEAM, which drives the clips.
 PHASE_CSS = f"""
-@keyframes ring{{0%{{opacity:0;transform:scale(.55)}}6%{{opacity:1;transform:scale(1.05)}}9%,40%{{opacity:1;transform:none}}41%,100%{{opacity:0;transform:none}}}}
-.ring{{transform-origin:{FX:g}px {FY:g}px;animation:ring {CYCLE}s ease-out infinite both}}
+@keyframes code{{0%{{opacity:0;transform:translateY(-60px)}}2%{{opacity:1;transform:none}}5%{{opacity:.25}}6%{{opacity:1}}11%{{opacity:.5}}12%,40%{{opacity:1;transform:none}}41%,100%{{opacity:0}}}}
+.code{{font:800 9px {MONO};animation:code {CYCLE}s linear infinite both}}
 @keyframes sweep{{0%,{BEAM[0] * 100:g}%{{opacity:0;transform:none}}{BEAM[0] * 100 + .1:g}%{{opacity:1;transform:none}}{BEAM[1] * 100:g}%{{opacity:1;transform:translateY(-{PH}px)}}{BEAM[1] * 100 + .1:g}%,100%{{opacity:0;transform:translateY(-{PH}px)}}}}
 .sweep{{opacity:0;animation:sweep {CYCLE}s linear infinite}}
 @keyframes zoom{{0%,34%{{transform:none}}90%,100%{{transform:scale(1.03)}}}}
 .zoom{{transform-origin:{FX:g}px {PY + PH}px;animation:zoom {CYCLE}s ease-in-out infinite}}
-@keyframes up{{0%,88%{{transform:none}}95%,100%{{transform:translateY(-{PH + 40}px)}}}}
-@keyframes down{{0%,88%{{transform:none}}95%,100%{{transform:translateY({PH + 40}px)}}}}
-.up,.down{{animation:up {CYCLE}s cubic-bezier(.7,0,.84,0) infinite both}}.down{{animation-name:down}}
+@keyframes left{{0%,51.9%,54.5%,71.9%,74.5%,90%{{transform:none}}52%{{transform:translateX(-18px)}}53%{{transform:translateX(9px)}}54%{{transform:translateX(-5px)}}72%{{transform:translateX(24px)}}73%{{transform:translateX(-12px)}}74%{{transform:translateX(4px)}}96%,100%{{transform:translateX(-{PW + 20}px)}}}}
+@keyframes right{{0%,51.9%,54.5%,71.9%,74.5%,90%{{transform:none}}52%{{transform:translateX(18px)}}53%{{transform:translateX(-9px)}}54%{{transform:translateX(5px)}}72%{{transform:translateX(-24px)}}73%{{transform:translateX(12px)}}74%{{transform:translateX(-4px)}}96%,100%{{transform:translateX({PW + 20}px)}}}}
+.left,.right{{animation:left {CYCLE}s linear infinite both}}.right{{animation-name:right}}
 @keyframes lock{{0%,37%{{opacity:0;transform:scale(1.7)}}42%{{opacity:1;transform:scale(.95)}}44%{{opacity:1;transform:none}}46%{{opacity:.2}}48%,60%{{opacity:1;transform:none}}65%,100%{{opacity:0;transform:none}}}}
 .lock{{opacity:0;transform-origin:{FX:g}px {FY:g}px;animation:lock {CYCLE}s ease-out infinite}}
 @keyframes halo{{to{{transform:rotate(360deg)}}}}
@@ -210,32 +217,25 @@ def render(t, profile, stats, avatar):
         rows.append(("STREAK", f"{stats['current']} days current  ·  {stats['longest']} days best"))
     rows.append(("UPTIME", f"Shipping on GitHub since {profile['since']}"))
 
-    lx = luxe(t, W, H, dust=20, seed=9, trail=True, sheen=10)
+    hx = hud(t, W, H, rain=0, trail=True, scan=6)
     out = [
-        svg_open(W, H, f"{profile['name']} identity card with animated hologram portrait"),
+        svg_open(W, H, f"{profile['name']} identity card with animated portrait decrypted from code"),
         "<defs>",
-        foil_gradient(t, "foil", dur="5s"),
-        lx.defs,
-        f'<pattern id="crt" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#000" opacity=".12"/></pattern>',
+        accent_gradient(t, "accent", dur="5s"),
+        hx.defs,
         f'<linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{t.c1}"/>'
         f'<stop offset=".06" stop-color="{t.c1}" stop-opacity=".45"/><stop offset="1" stop-color="{t.c1}" stop-opacity="0"/></linearGradient>',
         f'<radialGradient id="glow" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="{t.c1}" stop-opacity=".34"/>'
         f'<stop offset=".6" stop-color="{t.heat[2]}" stop-opacity=".2"/><stop offset="1" stop-color="{t.bg}" stop-opacity=".4"/></radialGradient>',
-        f'<linearGradient id="dots" gradientUnits="userSpaceOnUse" x1="{PX}" y1="{PY}" x2="{PX + PW}" y2="{PY + PH}">'
-        f'<stop offset="0" stop-color="{t.c1}"/><stop offset=".55" stop-color="{t.c2}"/><stop offset="1" stop-color="{t.c3}"/></linearGradient>',
-        f'<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{t.bg}" stop-opacity="0"/>'
-        f'<stop offset="1" stop-color="{t.bg}" stop-opacity=".92"/></linearGradient>',
-        f'<linearGradient id="shadeTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{t.bg}" stop-opacity=".75"/>'
-        f'<stop offset="1" stop-color="{t.bg}" stop-opacity="0"/></linearGradient>',
         "</defs>",
         "<style>",
-        lx.css,
+        hx.css,
         f".k{{font:700 15px {MONO};fill:{t.c1}}}",
         f".v{{font:500 15px {MONO};fill:{t.text}}}",
-        f".h{{font:700 29px {SERIF};letter-spacing:.5px;fill:{t.text}}}",
+        f".h{{font:800 28px {MONO}}}",
         f".hud{{font:700 11px {MONO};fill:{t.text};letter-spacing:1.5px}}",
         f".tag{{font:700 12px {MONO};fill:{t.text};letter-spacing:1.5px}}",
-        f".mono{{font:700 92px {SERIF}}}",
+        f".mono{{font:800 92px {MONO}}}",
         PHASE_CSS,
         "@keyframes trail{to{stroke-dashoffset:-1000}}.trail{animation:trail 6s linear infinite}",
         "@keyframes spin{to{transform:rotate(360deg)}}",
@@ -244,13 +244,12 @@ def render(t, profile, stats, avatar):
         "@keyframes in{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}.row{animation:in .5s ease-out both}",
         "@keyframes blink{50%{opacity:0}}.cur{animation:blink 1s steps(1) infinite}",
         "</style>",
-        lx.back,
-        f'<g clip-path="url(#lx-card)">{guilloche(t, W - 60, H - 40, 330, n=26, squash=.42, dur=130, opacity=.24)}</g>',
+        hx.back,
+        f'<g clip-path="url(#hx-card)">{code_rain(230, H, 14, seed=9, x0=W - 230, opacity=.42)}</g>',
         window_chrome(t, W, f"{profile['handle']}@github: ~ — neofetch"),
         *photo_panel(t, avatar, profile["handle"]),
-        f'<text class="h" x="{ROW_X}" y="104">{esc(profile["name"])}</text>',
-        glint(ROW_X + 246, 80, 13, 2),
-        f'<rect x="{ROW_X}" y="118" width="300" height="3" rx="1.5" fill="url(#foil)"/>',
+        glitch(t, profile["name"], ROW_X, 104, "h", t.text, "start"),
+        f'<rect x="{ROW_X}" y="118" width="300" height="3" rx="1.5" fill="url(#accent)"/>',
     ]
     for i, (key, value) in enumerate(rows):
         y = ROW_Y0 + i * ROW_STEP + 8
@@ -264,7 +263,7 @@ def render(t, profile, stats, avatar):
     for i, color in enumerate(swatches):
         out.append(f'<rect x="{ROW_X + i * 36}" y="{y}" width="30" height="16" rx="4" fill="{color}"/>')
     out.append(f'<rect class="cur" x="{ROW_X + len(swatches) * 36 + 6}" y="{y - 2}" width="10" height="20" fill="{t.c1}"/>')
-    out += [lx.front, "</svg>"]
+    out += [hx.front, "</svg>"]
     return out
 
 

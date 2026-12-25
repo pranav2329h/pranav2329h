@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Render data/contributions.json as an animated contribution matrix in black and gold."""
+"""Render data/contributions.json as an animated contribution matrix as a hacking HUD."""
 from datetime import date, timedelta
 
 from contrib_stats import compute_stats
-from theme import MONO, THEMES, esc, foil_gradient, load_json, luxe, svg_open, write_svg
+from theme import MONO, THEMES, accent_gradient, esc, hud, load_json, svg_open, write_svg
 
 W = 1200
 CELL, GAP = 16, 4
@@ -48,22 +48,23 @@ def render(t, payload, stats):
     left = (W - grid_w) / 2 + 18
     grid_h = 7 * STEP - GAP
     H = GRID_TOP + grid_h + 74
-    lx = luxe(t, W, H, dust=16, seed=12, trail=True)
+    hx = hud(t, W, H, rain=26, seed=12, trail=True, scan=6, rain_opacity=.13)
 
     out = [
         svg_open(W, H, f"{stats['total']} contributions in the last year"),
         "<defs>",
-        foil_gradient(t, "foil", dur="6s"),
-        lx.defs,
+        accent_gradient(t, "accent", dur="6s"),
+        hx.defs,
         f'<linearGradient id="scan" x1="0" x2="1"><stop offset="0" stop-color="{t.c1}" stop-opacity="0"/>'
         f'<stop offset="0.5" stop-color="{t.c1}" stop-opacity="0.28"/>'
         f'<stop offset="1" stop-color="{t.c1}" stop-opacity="0"/></linearGradient>',
         '<filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.4" result="b"/>'
         '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>',
         f'<clipPath id="gridClip"><rect x="{left}" y="{GRID_TOP}" width="{grid_w}" height="{grid_h}"/></clipPath>',
+        f'<clipPath id="gridClip2"><rect x="{left - 8}" y="{GRID_TOP - 8}" width="{grid_w + 16}" height="{grid_h + 16}"/></clipPath>',
         "</defs>",
         "<style>",
-        lx.css,
+        hx.css,
         f"text{{font-family:{MONO}}}",
         f".lbl{{font-size:11px;font-weight:700;fill:{t.muted};letter-spacing:2px}}",
         f".odo{{font:700 42px {MONO}}}",
@@ -75,10 +76,10 @@ def render(t, payload, stats):
         ".c{transform-box:fill-box;transform-origin:center;animation:reveal .6s cubic-bezier(.2,.8,.2,1) both}",
         "@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.55}}.hot{animation:reveal .6s both,twinkle 2.4s ease-in-out 1.5s infinite}",
         f"@keyframes sweep{{from{{transform:translateX(0)}}to{{transform:translateX({grid_w + 160}px)}}}}",
-        ".scan{animation:sweep 6s cubic-bezier(.45,0,.55,1) 1.5s infinite}",
+        ".scan{animation:sweep 3.5s cubic-bezier(.45,0,.55,1) 1.5s infinite}",
         "@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}.up{animation:up .8s ease-out both}",
         "</style>",
-        lx.back,
+        hx.back,
     ]
 
     blocks = [
@@ -110,6 +111,7 @@ def render(t, payload, stats):
             out.append(f'<text class="axis" x="{left + week * STEP}" y="{GRID_TOP - 12}">{MONTHS[month - 1]}</text>')
         prev_month = month
 
+    targets = []
     for week in range(weeks):
         for day in range(7):
             current = start + timedelta(days=week * 7 + day)
@@ -118,9 +120,11 @@ def render(t, payload, stats):
             level = levels.get(current.isoformat(), 0)
             x = left + week * STEP
             y = GRID_TOP + day * STEP
+            if level == 4:
+                targets.append((x, y))
             cls, extra = ("c hot", ' filter="url(#glow)"') if level == 4 else ("c", "")
             out.append(
-                f'<rect class="{cls}" x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="4" fill="{t.heat[level]}"'
+                f'<rect class="{cls}" x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="2" fill="{t.heat[level]}"'
                 f'{extra} style="animation-delay:{(week + day) * 0.014:.3f}s"/>'
             )
 
@@ -128,6 +132,18 @@ def render(t, payload, stats):
         f'<g clip-path="url(#gridClip)"><rect class="scan" x="{left - 160}" y="{GRID_TOP}" width="120" '
         f'height="{grid_h}" fill="url(#scan)"/></g>'
     )
+
+    # a crosshair hunts down the busiest days, one after another
+    if targets:
+        n = len(targets)
+        times = ";".join(f"{v:.4f}" for i in range(n) for v in (i / n, (i + .7) / n)) + ";1"
+        stops = [p for p in targets for _ in (0, 1)] + targets[:1]  # arrive, hold, move on
+        path = ";".join(f"{x} {y}" for x, y in stops)
+        out.append(
+            f'<g clip-path="url(#gridClip2)"><g><animateTransform attributeName="transform" type="translate" values="{path}" keyTimes="{times}" dur="{n * 1.6:.1f}s" '
+            f'repeatCount="indefinite"/><path d="M-7 1V-7H1M{CELL - 1} -7H{CELL + 7}V1M{CELL + 7} {CELL - 1}V{CELL + 7}H{CELL - 1}M1 {CELL + 7}H-7V{CELL - 1}" '
+            f'fill="none" stroke="{t.c3}" stroke-width="2"/><path d="M{CELL / 2} -{GRID_TOP}V-10M{CELL / 2} {CELL + 10}V{grid_h}M-{W} {CELL / 2}H-10M{CELL + 10} {CELL / 2}H{W}" '
+            f'stroke="{t.c3}" stroke-opacity=".35"/></g></g>')
 
     ly = GRID_TOP + grid_h + 40
     out.append(f'<text class="axis" x="{left}" y="{ly}">Less</text>')
@@ -139,7 +155,7 @@ def render(t, payload, stats):
         f'<text class="axis" x="{left + grid_w}" y="{ly}" text-anchor="end">'
         f'<tspan style="fill:{t.ok}">●</tspan> auto-refreshed daily · updated {updated}</text>'
     )
-    out += [lx.front, "</svg>"]
+    out += [hx.front, "</svg>"]
     return out
 
 

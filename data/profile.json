@@ -36,6 +36,7 @@
     {"cmd": "cat mission.txt", "out": [["c2", "→ Build intelligent, explainable systems and ship them to production."]]},
     {"cmd": "ls ~/skills", "out": [["c1", "python/  react/  flask/  django/  ml/  docker/  aws/  terraform/  jenkins/"]]},
     {"cmd": "git log --stat --since=1.year", "out": [["c3", "{total} contributions · {active} active days · {longest}-day best streak"]]},
+    {"cmd": "sudo ./deploy --target production", "out": [["c1", "[████████████████████████] 100%  ACCESS GRANTED"]]},
     {"cmd": "echo $STATUS", "out": [["ok", "✔ Open to AI/ML, full-stack & DevOps opportunities"]]}
   ],
   "marquee": [

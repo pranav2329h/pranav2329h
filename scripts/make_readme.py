@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate README.md from data/profile.json.
 
-Every image uses the single black-and-gold theme from theme.py.
+Every image uses the single black hacker theme from theme.py.
 """
 from urllib.parse import quote, urlencode
 
@@ -79,7 +79,7 @@ def main():
 
 {asset("titles/about.svg", "01 · The Engineer")}
 
-{asset("info-card.svg", "Identity card: a golden hologram of me resolves into my photo, next to quick facts")}
+{asset("info-card.svg", "Identity card: rows of binary decrypt into my photo, next to quick facts")}
 
 <p><em>I build intelligent systems end to end, from training explainable ML models<br />
 to shipping them behind clean React interfaces on containerised AWS infrastructure.</em></p>

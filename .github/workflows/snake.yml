@@ -17,12 +17,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Generate the gold snake from my contribution graph
+      - name: Generate the green snake from my contribution graph
         uses: Platane/snk@v3
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/snake-dark.svg?palette=github-dark&color_snake=#FFF4D2&color_dots=#15130E,#4B3B1B,#8C6C2E,#D6AB50,#FFEBB5
+            dist/snake-dark.svg?palette=github-dark&color_snake=#FF3B6B&color_dots=#08160E,#07502A,#0B8E45,#00DB5E,#B4FFD0
 
       - name: Publish to the output branch
         uses: crazy-max/ghaction-github-pages@v4
