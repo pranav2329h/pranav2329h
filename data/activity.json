@@ -1,5 +1,11 @@
 [
   {
+    "repo": "TensorTonic-Solutions",
+    "sha": "118b9ff",
+    "message": "Solve gradient-descent-quadratic",
+    "date": "2026-12-26"
+  },
+  {
     "repo": "pranav2329h",
     "sha": "8c1e1ea",
     "message": "feat: add automated profile art generation and update README layout",
@@ -76,11 +82,5 @@
     "sha": "0dc50e3",
     "message": "docs: add backend documentation, server management guides, and deployment scripts",
     "date": "2026-12-23"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "6c70857",
-    "message": "feat: add CI/CD workflows, Docker configuration, and backend analytics and tests",
-    "date": "2026-12-22"
   }
 ]
