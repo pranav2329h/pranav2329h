@@ -1,10 +1,10 @@
 {
   "username": "pranav2329h",
-  "fetched_at": "2026-12-28T06:40:04Z",
+  "fetched_at": "2026-12-29T01:52:42Z",
   "total": 550,
-  "day_count": 366,
+  "day_count": 367,
   "level_counts": [
-    224,
+    225,
     85,
     37,
     15,
@@ -1838,6 +1838,11 @@
     },
     {
       "date": "2026-12-28",
+      "level": 0,
+      "count": 0
+    },
+    {
+      "date": "2026-12-29",
       "level": 0,
       "count": 0
     }
