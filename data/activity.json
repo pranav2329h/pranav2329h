@@ -42,30 +42,6 @@
     "date": "2026-12-24"
   },
   {
-    "repo": "Krushisetu-web",
-    "sha": "f4ef561",
-    "message": "Add manual backup to your own computer",
-    "date": "2026-12-24"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "19780f1",
-    "message": "Leave backups for later; keep the backup alert quiet until the first backup",
-    "date": "2026-12-24"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "06e3a25",
-    "message": "docs: add complete server deployment guide and PDF",
-    "date": "2026-12-24"
-  },
-  {
-    "repo": "Krushisetu-web",
-    "sha": "2a63b47",
-    "message": "feat: add server monitoring, automated backups, and CI security workflows",
-    "date": "2026-12-23"
-  },
-  {
     "repo": "DaimondHill-Resort",
     "sha": "09d43b5",
     "message": "feat: initialize frontend application with resort components and assets",
@@ -78,9 +54,33 @@
     "date": "2026-12-23"
   },
   {
-    "repo": "Krushisetu-web",
-    "sha": "0dc50e3",
-    "message": "docs: add backend documentation, server management guides, and deployment scripts",
-    "date": "2026-12-23"
+    "repo": "TensorTonic-Solutions",
+    "sha": "92bd355",
+    "message": "Solve dot-product",
+    "date": "2026-12-15"
+  },
+  {
+    "repo": "TensorTonic-Solutions",
+    "sha": "f7ea399",
+    "message": "Solve logistic-regression-training",
+    "date": "2026-12-05"
+  },
+  {
+    "repo": "pranav2329h",
+    "sha": "5cfa7a8",
+    "message": "feat: add automated dynamic profile art generation and update README layout",
+    "date": "2026-11-22"
+  },
+  {
+    "repo": "pranav2329h",
+    "sha": "eafa20e",
+    "message": "feat: add dynamic profile generation scripts, workflows, and theme assets",
+    "date": "2026-11-21"
+  },
+  {
+    "repo": "pranav2329h",
+    "sha": "1a8b0ee",
+    "message": "feat: add automated profile art generation and theme-aware assets",
+    "date": "2026-11-21"
   }
 ]
